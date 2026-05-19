@@ -1,0 +1,231 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "katex/dist/katex.min.css";
+
+/* ===== Base ===== */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #e8e6e3;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: rgba(139, 180, 216, 0.4);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+}
+
+/* ===== Glass Morphism ===== */
+@layer components {
+  .glass {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-hover {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-hover:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-card:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .glass-nav {
+    background: rgba(18, 18, 22, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* ===== Click Ripple ===== */
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0);
+  animation: ripple 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* ===== Content Typography ===== */
+@layer components {
+  .prose-content {
+    @apply text-gray-200 leading-relaxed;
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .prose-content h1 {
+    @apply text-3xl font-bold text-white mt-10 mb-5;
+    letter-spacing: -0.02em;
+  }
+
+  .prose-content h2 {
+    @apply text-2xl font-semibold text-white mt-8 mb-4;
+    letter-spacing: -0.01em;
+  }
+
+  .prose-content h3 {
+    @apply text-xl font-medium text-gray-100 mt-6 mb-3;
+  }
+
+  .prose-content p {
+    @apply mb-5;
+  }
+
+  .prose-content a {
+    @apply text-blue-400 no-underline;
+    transition: color 0.2s;
+  }
+
+  .prose-content a:hover {
+    @apply text-blue-300;
+  }
+
+  .prose-content img {
+    @apply rounded-xl my-6 max-w-full;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .prose-content code {
+    @apply bg-white/10 text-pink-300 px-1.5 py-0.5 rounded text-sm font-mono;
+  }
+
+  .prose-content pre {
+    @apply bg-black/40 rounded-xl p-5 my-6 overflow-x-auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .prose-content pre code {
+    @apply bg-transparent text-gray-200 p-0;
+  }
+
+  .prose-content blockquote {
+    @apply border-l-4 border-blue-400/50 pl-5 my-6 italic text-gray-400;
+  }
+
+  .prose-content ul,
+  .prose-content ol {
+    @apply my-4 pl-6;
+  }
+
+  .prose-content li {
+    @apply mb-2;
+  }
+
+  .prose-content hr {
+    @apply my-10 border-white/10;
+  }
+
+  .prose-content table {
+    @apply w-full my-6 border-collapse;
+  }
+
+  .prose-content th {
+    @apply bg-white/5 text-left p-3 font-semibold;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .prose-content td {
+    @apply p-3;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* ===== KaTeX Overrides ===== */
+.katex {
+  font-size: 1.1em !important;
+}
+
+.katex-display {
+  @apply my-6 py-3 overflow-x-auto;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ===== Page Transitions ===== */
+.page-enter {
+  animation: fadeIn 0.5s ease-out, slideUp 0.5s ease-out;
+}
+
+/* ===== Skeleton Loading ===== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+  border-radius: 8px;
+}

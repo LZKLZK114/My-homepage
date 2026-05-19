@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem *)",
+      "Bash(npm install *)",
+      "Bash(npm --version)",
+      "Bash(npx next *)"
+    ]
+  }
+}
