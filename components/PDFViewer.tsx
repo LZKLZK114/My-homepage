@@ -10,7 +10,7 @@ interface PDFViewerProps {
 export default function PDFViewer({ fullPath, title }: PDFViewerProps) {
   const [loading, setLoading] = useState(true);
 
-  const pdfUrl = `/api/notes/file/${fullPath}`;
+  const pdfUrl = `/notes-files/${fullPath}`;
 
   return (
     <div className="w-full">
