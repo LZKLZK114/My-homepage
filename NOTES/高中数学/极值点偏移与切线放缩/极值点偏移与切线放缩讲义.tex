@@ -1,0 +1,1901 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+% ===== 宏包 =====
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}
+\usepackage[a4paper,margin=2.5cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage[x11names]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage{etoolbox}
+\usepackage{setspace}
+\usepackage{fontawesome5}
+
+% ===== TikZ 库 =====
+\usetikzlibrary{
+  arrows.meta,
+  calc,
+  patterns,
+  patterns.meta,
+  decorations.pathreplacing,
+  decorations.markings,
+  calligraphy,
+  shapes,
+  shadows,
+  backgrounds,
+  intersections,
+  positioning,
+  fit,
+  math,
+  spy,
+  fadings,
+  bending,
+  quotes,
+  3d,
+  through,
+  angles
+}
+
+% ===== 颜色体系 =====
+\definecolor{mainblue}{RGB}{25,118,210}
+\definecolor{theoremgreen}{RGB}{56,142,60}
+\definecolor{examplered}{RGB}{211,47,47}
+\definecolor{remarkorange}{RGB}{255,143,0}
+\definecolor{proofpurple}{RGB}{94,53,177}
+\definecolor{exploreteal}{RGB}{0,131,143}
+\definecolor{bgcolor}{RGB}{248,249,250}
+\definecolor{boxbg}{RGB}{245,245,252}
+\definecolor{gold}{RGB}{255,193,7}
+\definecolor{pink}{RGB}{233,30,99}
+
+% ===== 定理环境 =====
+\newtheoremstyle{mystyle}
+  {6pt}{6pt}
+  {\kaishu}
+  {}
+  {\heiti\color{theoremgreen}}
+  {：}
+  {.5em}
+  {}
+\theoremstyle{mystyle}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+\newtheorem{remark}[theorem]{注记}
+
+% ===== tcolorbox 盒子 =====
+\newtcolorbox{axiombox}[1][]{
+  enhanced,
+  breakable,
+  colback=mainblue!5,
+  colframe=mainblue!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={\faBook \enspace #1},
+  attach boxed title to top left={xshift=3mm,yshift=-3mm},
+  boxed title style={colback=mainblue,sharp corners},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{importantbox}{
+  enhanced,
+  breakable,
+  colback=examplered!5,
+  colframe=examplered!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={\faExclamationTriangle \enspace ! 重要},
+  attach boxed title to top left={xshift=3mm,yshift=-3mm},
+  boxed title style={colback=examplered,sharp corners},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{explorebox}{
+  enhanced,
+  breakable,
+  colback=exploreteal!5,
+  colframe=exploreteal!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={\faLightbulb[regular] \enspace 探索与拓展},
+  attach boxed title to top left={xshift=3mm,yshift=-3mm},
+  boxed title style={colback=exploreteal,sharp corners},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{historybox}{
+  enhanced,
+  breakable,
+  colback=remarkorange!5,
+  colframe=remarkorange!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={\faHistory \enspace 数学史注记},
+  attach boxed title to top left={xshift=3mm,yshift=-3mm},
+  boxed title style={colback=remarkorange,sharp corners},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{methodbox}[1][]{
+  enhanced,
+  breakable,
+  colback=proofpurple!5,
+  colframe=proofpurple!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={\faWrench \enspace #1},
+  attach boxed title to top left={xshift=3mm,yshift=-3mm},
+  boxed title style={colback=proofpurple,sharp corners},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{summarybox}{
+  enhanced,
+  breakable,
+  colback=boxbg,
+  colframe=mainblue!40,
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+% ===== 页眉页脚 =====
+\pagestyle{fancy}
+\fancyhead[L]{极值点偏移与切线放缩}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+% ===== 自定义命令 =====
+\newcommand{\defeq}{\stackrel{\text{def}}{=}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\DeclareMathOperator{\e}{e}
+
+% ===== 标题格式 =====
+\titleformat{\section}
+  {\Large\heiti\color{mainblue}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\large\heiti\color{mainblue!80!black}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\heiti\color{mainblue!60!black}}
+  {\thesubsubsection}{1em}{}
+
+% ===== 行距 =====
+\onehalfspacing
+
+% ===== PDF 元信息 =====
+\hypersetup{
+  colorlinks=true,
+  linkcolor=mainblue,
+  urlcolor=exploreteal,
+  citecolor=theoremgreen,
+  pdftitle={极值点偏移与切线放缩——高中数学导数压轴题专项突破},
+  pdfauthor={},
+  pdfsubject={高中数学},
+  pdfkeywords={极值点偏移,切线放缩,导数,对数均值不等式,同构}
+}
+
+\begin{document}
+
+% ===== 标题页 =====
+\begin{titlepage}
+\centering
+
+\vspace*{3cm}
+
+{\fontsize{36pt}{40pt}\selectfont \heiti \color{mainblue} 极值点偏移与切线放缩 \par}
+
+\vspace{1.5cm}
+
+{\Large \kaishu 高中数学导数压轴题专项突破}
+
+\vspace{1cm}
+
+{\large \color{exploreteal} 第三轮复习 · 核心技法精讲}
+
+\vspace{2cm}
+
+\begin{tikzpicture}[scale=1.5]
+  % 坐标轴
+  \draw[->,thick,gray] (-0.5,0) -- (5.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-0.5) -- (0,3.5) node[above] {$y$};
+
+  % 一个偏向左侧的曲线 —— 极值点偏移
+  \draw[thick, mainblue, domain=0.2:5, samples=100, smooth]
+    plot (\x, {2.5*exp(-(\x-2)^2/1.8) + 0.15*(\x-2)^3*exp(-(\x-2)^2/4)});
+
+  % 极值点
+  \draw[dashed, examplered] (1.75, 0) node[below] {$x_0$} -- (1.75, 2.6);
+  \fill[examplered] (1.75, 2.55) circle (1.5pt);
+
+  % 等值点
+  \draw[dashed, remarkorange] (0.8, 0) node[below] {$x_1$} -- (0.8, 1.8);
+  \fill[remarkorange] (0.8, 1.8) circle (1.5pt);
+
+  \draw[dashed, remarkorange] (3.2, 0) node[below] {$x_2$} -- (3.2, 1.8);
+  \fill[remarkorange] (3.2, 1.8) circle (1.5pt);
+
+  % 水平线连接等值点
+  \draw[remarkorange, densely dotted, thick] (0.8, 1.8) -- (3.2, 1.8);
+
+  % 中点标记
+  \draw[proofpurple, dashed] (2.0, 0) node[below] {$\frac{x_1+x_2}{2}$} -- (2.0, 1.0);
+  \fill[proofpurple] (2.0, 1.25) circle (1.2pt);
+  \node[proofpurple] at (2.0, 0.7) {$\uparrow$};
+  \node[proofpurple, font=\small] at (2.8, 0.5) {中点与极值点不重合！};
+\end{tikzpicture}
+
+\vspace{1.5cm}
+
+{\large \kaishu
+``数学是研究模式的科学，而对称性是自然界最深刻的模式。'' \\
+—— 赫尔曼·外尔 (Hermann Weyl)
+}
+
+\vspace{1cm}
+
+{\large \today}
+
+\vfill
+\end{titlepage}
+
+% ===== 目录 =====
+\newpage
+\tableofcontents
+\newpage
+
+%###############################################################################
+%  第一部分：极值点偏移
+%###############################################################################
+
+\part{极值点偏移}
+
+\section{概念与本质}
+
+\subsection{什么是极值点偏移}
+
+对于单峰函数 $f(x)$，设其极值点为 $x_0$。若函数图像在极值点左右两侧的\textbf{变化速度不同}（即 $f(x)$ 不具备关于直线 $x = x_0$ 的轴对称性），导致图像不再关于 $x = x_0$ 对称，就称为\textbf{极值点偏移}。
+
+具体而言：若存在 $x_1 \neq x_2$ 且 $f(x_1) = f(x_2)$（函数值相等），但
+\[
+\frac{x_1 + x_2}{2} \neq x_0
+\]
+即两个等值点的中点\textbf{不落在}极值点上，就发生了极值点偏移。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.6]
+
+% ======== 左偏 ========
+\begin{scope}
+  \draw[->,thick,gray] (-0.2,0) -- (4.2,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-0.2) -- (0,3.2) node[above] {$y$};
+
+  % 极值点 x0=2
+  \coordinate (X0) at (2,0);
+  % 等值点
+  \coordinate (X1) at (0.7,0);
+  \coordinate (X2) at (3.6,0);
+
+  % 曲线——左边陡右边缓 (左偏)
+  \draw[thick, mainblue, domain=0.2:4, samples=150, smooth] plot (\x, {
+    3.2*exp(-(\x-2)^2/1.8) - 0.4*(\x-2)^3*exp(-(\x-2)^2/2.5)
+  });
+
+  % 极值点垂线
+  \draw[dashed, examplered, thin] (2, 0) -- (2, 3.1);
+  \fill[examplered] (2, 3.0) circle (1.3pt) node[above=2pt, font=\small] {$x_0$};
+
+  % 等值线
+  \coordinate (Y1) at (0.7, 1.85);
+  \coordinate (Y2) at (3.6, 1.85);
+  \draw[remarkorange, densely dotted, thick] (Y1) -- (Y2);
+  \fill[remarkorange] (Y1) circle (1.2pt) node[below left=2pt, font=\small] {$x_1$};
+  \fill[remarkorange] (Y2) circle (1.2pt) node[below right=2pt, font=\small] {$x_2$};
+
+  % 中点
+  \coordinate (Mid) at (2.15, 0);
+  \draw[proofpurple, dashed] (Mid) -- (2.15, 1.5);
+  \fill[proofpurple] (Mid) circle (1pt) node[below=3pt, font=\small] {\small 中点};
+
+  \node[font=\small\heiti, mainblue] at (2, -0.6) {左偏：$x_1+x_2 > 2x_0$};
+\end{scope}
+
+% ======== 右偏 ========
+\begin{scope}[xshift=5.5cm]
+  \draw[->,thick,gray] (-0.2,0) -- (4.2,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-0.2) -- (0,3.2) node[above] {$y$};
+
+  \coordinate (X0) at (2,0);
+  \coordinate (X1) at (0.4,0);
+  \coordinate (X2) at (3.3,0);
+
+  % 曲线——左边缓右边陡 (右偏)
+  \draw[thick, mainblue, domain=0.2:4, samples=150, smooth] plot (\x, {
+    3.2*exp(-(\x-2)^2/1.8) + 0.4*(\x-2)^3*exp(-(\x-2)^2/2.5)
+  });
+
+  \draw[dashed, examplered, thin] (2, 0) -- (2, 3.1);
+  \fill[examplered] (2, 3.0) circle (1.3pt) node[above=2pt, font=\small] {$x_0$};
+
+  \coordinate (Y1) at (0.4, 1.85);
+  \coordinate (Y2) at (3.3, 1.85);
+  \draw[remarkorange, densely dotted, thick] (Y1) -- (Y2);
+  \fill[remarkorange] (Y1) circle (1.2pt) node[below left=2pt, font=\small] {$x_1$};
+  \fill[remarkorange] (Y2) circle (1.2pt) node[below right=2pt, font=\small] {$x_2$};
+
+  \coordinate (Mid) at (1.85, 0);
+  \draw[proofpurple, dashed] (Mid) -- (1.85, 1.5);
+  \fill[proofpurple] (Mid) circle (1pt) node[below=3pt, font=\small] {\small 中点};
+
+  \node[font=\small\heiti, mainblue] at (2, -0.6) {右偏：$x_1+x_2 < 2x_0$};
+\end{scope}
+
+\node[font=\small\kaishu] at (4.75, -1.2) {图1：极值点偏移的两种类型};
+
+\end{tikzpicture}
+\caption{极值点偏移示意图：左偏与右偏}
+\label{fig:offset}
+\end{figure}
+
+\begin{importantbox}
+极值点偏移是导数压轴题的\textbf{核心考点}之一。2016--2024 年全国卷几乎每年都有一道相关的压轴题。理解其本质，掌握六大方法，是攻克此类问题的关键。
+\end{importantbox}
+
+\subsection{极值点偏移的本质——泰勒展开的视角}
+
+将 $f(x)$ 在极值点 $x_0$ 处作泰勒展开（$f'(x_0)=0$）：
+\[
+f(x) = f(x_0) + \frac{f''(x_0)}{2}(x-x_0)^2 + \frac{f'''(x_0)}{6}(x-x_0)^3 + \frac{f^{(4)}(x_0)}{24}(x-x_0)^4 + \cdots
+\]
+
+\begin{itemize}
+  \item 若 $f'''(x_0) = 0$ 且更高阶奇次导数为零，则函数关于 $x=x_0$ 对称，\textbf{不偏移}
+  \item 若 $f'''(x_0) \neq 0$，则三次项导致函数在 $x_0$ 左右不对称，\textbf{产生偏移}
+  \item $f'''(x_0)$ 的\textbf{符号}决定了偏移的方向
+\end{itemize}
+
+\begin{explorebox}
+\textbf{核心洞见}：极值点偏移的本质原因是函数在极值点处的\textbf{三阶不对称性}。这也是为什么绝大多数极值点偏移问题中的函数都含有 $\e^x$ 或 $\ln x$——这类超越函数的三阶导恒不为零。
+
+从更高观点看，极值点偏移反映了函数局部行为的"不对称度"——三阶导衡量了 $f'(x)$ 在极值点附近变化的加速度，即变化率的变化率。
+\end{explorebox}
+
+\begin{historybox}
+\textbf{布鲁克·泰勒 (Brook Taylor, 1685--1731)} 是英国数学家，1715 年发表《增量方法及其逆》，首次系统阐述了今天以他命名的泰勒展开。但他本人未曾意识到这一工具在函数局部行为分析中的威力——直到拉格朗日 (Lagrange) 在 18 世纪末研究泰勒余项时，才真正确立了泰勒展开作为分析学基本工具的地位。
+
+极值点偏移用三阶导来解释，是 20 世纪分析学教育中逐渐形成的"高观点"，在高中数学竞赛和高考压轴题的命题中发挥了重要作用。
+\end{historybox}
+
+\subsection{左偏与右偏}
+
+\begin{table}[htbp]
+\centering
+\caption{极值点偏移的分类}
+\begin{tabular}{@{}p{1.8cm}p{2.2cm}p{2.2cm}p{2.4cm}p{1.8cm}@{}}
+\toprule
+\textbf{类型} & \textbf{图像特征} & \textbf{变化速度} & \textbf{结论} & \textbf{$f'''(x_0)$} \\
+\midrule
+左偏& 左陡、右缓 & 左快，右慢 & $x_1+x_2 > 2x_0$ & $f'''(x_0)<0$\\
+右偏& 左缓、右陡 & 左慢，右快 & $x_1+x_2 < 2x_0$ & $f'''(x_0)>0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+%###############################################################################
+
+\section{极值点偏移的判别}
+
+\subsection{常见题型分类}
+
+\begin{table}[htbp]
+\centering
+\caption{极值点偏移题型分类}
+\begin{tabular}{@{}p{1.5cm}p{3cm}p{3.5cm}p{2.5cm}@{}}
+\toprule
+\textbf{题型} & \textbf{条件} & \textbf{求证目标} & \textbf{关键词} \\
+\midrule
+加法型& $f(x_1)=f(x_2)$ & $x_1+x_2 \gtrless 2x_0$ & 最常见 \\
+减法型& $f(x_1)=f(x_2)$ & $x_2-x_1$ 的范围 & 常配合切线放缩 \\
+乘积型& $f(x_1)=f(x_2),$ & $x_1x_2 \gtrless x_0^2$ & 对数型函数常见 \\
+商型 & $f(x_1)=f(x_2)$ & $\frac{x_1}{x_2}$ 的范围 & 较少见 \\
+平方和 & $f(x_1)=f(x_2)$ & $x_1^2+x_2^2$ 的范围 & 偶有出现 \\
+混合型 & $f(x_1)=f(x_2)$ & $g(x_1,x_2)$ 的复杂不等式 & 综合题 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{如何快速判断偏移方向}
+
+\subsubsection{方法一：画图法（草稿纸上）}
+
+取极值点两侧对称的两点 $x_0 \pm \delta$，比较 $f(x_0+\delta)$ 和 $f(x_0-\delta)$：
+\begin{itemize}
+  \item 若 $f(x_0+\delta) > f(x_0-\delta)$，则右侧更高 → 右偏 → $x_1+x_2 < 2x_0$
+  \item 若 $f(x_0+\delta) < f(x_0-\delta)$，则左侧更高 → 左偏 → $x_1+x_2 > 2x_0$
+\end{itemize}
+
+\subsubsection{方法二：三阶导法}
+
+计算 $f'''(x_0)$：
+\begin{itemize}
+  \item $f'''(x_0) > 0$ → 右侧"翘起" → 右偏 → $x_1+x_2 < 2x_0$
+  \item $f'''(x_0) < 0$ → 右侧"塌下" → 左偏 → $x_1+x_2 > 2x_0$
+\end{itemize}
+
+\subsubsection{方法三：特殊函数记忆法}
+
+\begin{table}[htbp]
+\centering
+\caption{典型极值点偏移函数速记表}
+\begin{tabular}{@{}p{2.8cm}p{2cm}p{1.8cm}p{2.8cm}@{}}
+\toprule
+\textbf{函数 $f(x)$} & \textbf{极值点 $x_0$} & \textbf{偏移方向} & \textbf{结论} \\
+\midrule
+$f(x) = x\e^{-x}$          & $x_0 = 1$        & 左偏 & $x_1 + x_2 > 2$ \\
+$f(x) = \frac{\ln x}{x}$   & $x_0 = \e$       & 左偏 & $x_1 + x_2 > 2\e$ \\
+$f(x) = x \ln x$           & $x_0 = \frac{1}{\e}$ & 右偏 & $x_1 + x_2 < \frac{2}{\e}$ \\
+$f(x) = x - \ln x$         & $x_0 = 1$        & 右偏 & $x_1 + x_2 > 2$（特殊） \\
+$f(x) = (x-2)\e^x$         & $x_0 = 1$        & 右偏 & $x_1 + x_2 < 2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+%###############################################################################
+
+\section{六大核心方法}
+
+\subsection{方法一：对称化构造法（最基础、最常用）}
+
+\begin{methodbox}[对称化构造法]
+\textbf{核心思想}：利用"对称性"将双变量问题转化为\textbf{单变量函数的单调性问题}。这是高考标准答案最常用的写法。
+\end{methodbox}
+
+\subsubsection{标准步骤（以加法型 $x_1+x_2 > 2x_0$ 为例）}
+
+\begin{table}[htbp]
+\centering
+\caption{对称化构造法标准操作流程}
+\begin{tabular}{@{}p{1.2cm}p{3cm}p{7cm}@{}}
+\toprule
+\textbf{步骤} & \textbf{操作} & \textbf{详细说明} \\
+\midrule
+Step 1 & 求极值点 & 由 $f'(x_0)=0$ 确定 $x_0$，明确单调区间 \\
+Step 2 & 设变量   & 不妨设 $x_1 < x_0 < x_2$ \\
+Step 3 & 构造函数 & $F(x) = f(x) - f(2x_0-x)$，定义域为 $x < x_0$ \\
+Step 4 & 判单调性 & 求导证明 $F'(x) > 0$（或 $<0$）\\
+Step 5 & 用 $F(x_0)=0$ & 得 $F(x_1) < 0$（或 $>0$），即 $f(x_1) < f(2x_0-x_1)$ \\
+Step 6 & 脱 $f$ & 由 $f(x_1)=f(x_2)$ 及 $f(x)$ 在 $(x_0,+\infty)$ 单调性，得 $x_2 > 2x_0-x_1$ \\
+Step 7 & 得结论   & $x_1+x_2 > 2x_0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2.2]
+  % 坐标轴
+  \draw[->,thick,gray] (-0.2,0) -- (4.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-0.2) -- (0,3.2) node[above] {$y$};
+
+  % 曲线
+  \draw[thick, mainblue, domain=0.3:4.2, samples=150, smooth]
+    plot (\x, {3*exp(-(\x-2)^2/1.5) - 0.3*(\x-2)^3*exp(-(\x-2)^2/3)});
+
+  % 极值点 x0 = 2
+  \draw[dashed, examplered] (2, 0) node[below=2pt] {$x_0$} -- (2, 3.1);
+  \fill[examplered] (2, 3.0) circle (1pt);
+
+  % x1 和 x2
+  \draw[dashed, remarkorange] (0.7, 0) node[below=2pt] {$x_1$} -- (0.7, 1.7);
+  \fill[remarkorange] (0.7, 1.7) circle (1pt);
+
+  \draw[dashed, remarkorange] (3.5, 0) node[below=2pt] {$x_2$} -- (3.5, 1.7);
+  \fill[remarkorange] (3.5, 1.7) circle (1pt);
+
+  \draw[remarkorange, densely dotted, thick] (0.7, 1.7) -- (3.5, 1.7);
+
+  % 对称点 2x0 - x1
+  \coordinate (S) at (3.3, 0);
+  \draw[proofpurple, dashed] (S) -- (3.3, 2.15);
+  \fill[proofpurple] (S) circle (1pt) node[below=3pt, font=\footnotesize] {$2x_0-x_1$};
+
+  % 大括号标示策略
+  \draw [decorate, decoration={brace, amplitude=6pt, mirror}, proofpurple, thick]
+    (0.7, -0.5) -- (3.3, -0.5) node[midway, below=8pt, font=\small\heiti]
+    {$x_1$ 和 $2x_0-x_1$ 关于 $x_0$ 对称};
+
+  \node[font=\small\kaishu, text width=10cm, align=center] at (2.2, -1.3)
+    {关键：$2x_0-x_1$ 与 $x_2$ 同在极值点右侧，可利用单调性比较！};
+
+\end{tikzpicture}
+\caption{对称化构造法的几何直觉}
+\label{fig:symmetric}
+\end{figure}
+
+\subsubsection{变体：乘积型的对称化构造}
+
+若要证 $x_1x_2 > x_0^2$（或 $<$），则构造：
+\[
+F(x) = f(x) - f\!\left(\frac{x_0^2}{x}\right)
+\]
+\textbf{原理}：$x$ 和 $\frac{x_0^2}{x}$ 关于 $x_0$ 在"乘积意义"下对称——它们的几何平均等于 $x_0$。
+
+\begin{explorebox}
+\textbf{为什么对称化构造有效？}
+
+设 $x_1 < x_0 < x_2$，则 $2x_0-x_1 > x_0$，即 $2x_0-x_1$ 与 $x_2$ 在 $x_0$ 的\textbf{同一侧}，因此可以利用 $f(x)$ 在该侧的单调性进行比较。
+
+这正是"脱 $f$" 的关键——将两个分居极值点两侧的点，通过对称变换挪到同一侧，从而用单调性完成比较。
+\end{explorebox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{方法二：比值代换法（齐次化，含对数式首选）}
+
+\begin{methodbox}[比值代换法]
+\textbf{核心思想}：设 $t = \frac{x_2}{x_1}$（不妨设 $x_2 > x_1$，则 $t > 1$），将 $x_1, x_2$ 都用 $t$ 表示，将双变量不等式转化为关于 $t$ 的\textbf{单变量函数}不等式。
+\end{methodbox}
+
+\subsubsection{标准步骤}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item 由 $f(x_1) = f(x_2)$ 建立等式
+  \item 设 $t = \frac{x_2}{x_1} > 1$，则 $x_2 = tx_1$
+  \item 代入等式，解出 $x_1$ 和 $x_2$ 用 $t$ 表示
+  \item 将待证不等式化为关于 $t$ 的单变量不等式（$t > 1$）
+  \item 构造函数 $h(t)$，利用导数证明 $h(t) > 0$（或 $<0$）
+\end{enumerate}
+
+\subsubsection{适用场景}
+
+\begin{itemize}
+  \item 函数含有 $\ln x$ 和多项式的混合（如 $f(x) = \ln x - ax$）
+  \item 函数可化为 $\frac{\ln x}{x}$ 型或 $\frac{x}{\ln x}$ 型
+  \item 待证结论涉及 $x_1 + x_2$、$x_1x_2$、$\frac{x_1}{x_2}$ 等对称表达式
+\end{itemize}
+
+\subsubsection{关键技巧}
+
+由 $f(x_1) = f(x_2)$ 通常可以得到：
+\[
+\frac{\ln x_1}{x_1} = \frac{\ln x_2}{x_2} \quad \text{或} \quad \ln x_1 - ax_1 = \ln x_2 - ax_2
+\]
+后者可化为：
+\[
+\ln\frac{x_1}{x_2} = a(x_1 - x_2) \quad \Rightarrow \quad \ln t = a x_1(1-t)
+\]
+从而能用 $t$ 表达 $x_1$ 和 $x_2$。
+
+%-------------------------------------------------------------------------------
+
+\subsection{方法三：差值代换法（含指数式首选）}
+
+\begin{methodbox}[差值代换法]
+\textbf{核心思想}：设 $t = x_2 - x_1 > 0$，将其中一个变量用另一个加差值表示，再利用 $f(x_1) = f(x_2)$ 消元。
+\end{methodbox}
+
+\subsubsection{适用场景}
+
+\begin{itemize}
+  \item 函数含有 $\e^x$（指数运算将加法变为乘法，差值代换更自然）
+  \item $f(x) = \e^x - ax$ 型函数的零点问题
+\end{itemize}
+
+\subsubsection{标准步骤}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item 令 $t = x_2 - x_1 > 0$，则 $x_2 = x_1 + t$
+  \item 由 $f(x_1) = f(x_2)$ 建立含 $x_1$ 和 $t$ 的方程
+  \item 利用指数性质化简，解出 $x_1$ 用 $t$ 表示
+  \item 将待证不等式转化为关于 $t$ 的单变量不等式
+\end{enumerate}
+
+%-------------------------------------------------------------------------------
+
+\subsection{方法四：对数均值不等式法（ALG 不等式，秒杀利器）}
+
+\begin{axiombox}[对数均值不等式（A-L-G 不等式）]
+对 $\forall a, b > 0$ 且 $a \neq b$，有：
+\[
+\boxed{\sqrt{ab} < \frac{a-b}{\ln a - \ln b} < \frac{a+b}{2}}
+\]
+即：\textbf{几何平均数 $<$ 对数平均数 $<$ 算术平均数}
+\end{axiombox}
+
+\subsubsection{证明思路（右半边）}
+
+设 $t = \frac{a}{b} > 1$，右半边等价于：
+\[
+\ln t > \frac{2(t-1)}{t+1} \quad (t > 1)
+\]
+令 $g(t) = \ln t - \frac{2(t-1)}{t+1}$，求导：
+\[
+g'(t) = \frac{1}{t} - \frac{4}{(t+1)^2} = \frac{(t-1)^2}{t(t+1)^2} > 0
+\]
+故 $g(t) > g(1) = 0$，得证。左半边证法类似。
+
+\subsubsection{在极值点偏移中的应用}
+
+当从 $f(x_1) = f(x_2)$ 可以凑出 $\frac{x_2 - x_1}{\ln x_2 - \ln x_1}$ 的形式时，直接套用 ALG 不等式即可秒杀。
+
+\begin{importantbox}
+\textbf{使用条件}：能凑出 $\frac{x_2 - x_1}{\ln x_2 - \ln x_1}$ 的形式，且 $x_1, x_2 > 0$。
+
+大题中使用时，需\textbf{先证明}对数均值不等式（构造 $g(t)$ 求导证明即可）。对数均值不等式本质上是 $\ln x$ 的一种"紧放缩"。
+\end{importantbox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{方法五：同构法（高阶技巧）}
+
+\begin{methodbox}[同构法]
+\textbf{核心思想}：将 $f(x_1) = f(x_2)$ 构造成 $g(u_1) = g(u_2)$ 的形式，利用 $g(x)$ 的单调性得到 $u_1 = u_2$，从而转化问题。
+\end{methodbox}
+
+\subsubsection{常见同构形式（必须熟记）}
+
+\begin{table}[htbp]
+\centering
+\caption{四大指对同构核心形式}
+\begin{tabular}{@{}p{2.5cm}p{3.5cm}p{3.5cm}@{}}
+\toprule
+\textbf{序号} & \textbf{同构形式} & \textbf{逆向（取对数）} \\
+\midrule
+① & $x\e^x = \e^{x+\ln x}$ & $x+\ln x = \ln(x\e^x)$ \\
+② & $\frac{\e^x}{x} = \e^{x-\ln x}$ & $x-\ln x = \ln\frac{\e^x}{x}$ \\
+③ & $\frac{x}{\e^x} = \e^{\ln x - x}$ & $\ln x - x = \ln\frac{x}{\e^x}$ \\
+④ & $x\ln x = \e^{\ln x}\cdot \ln x$ & —— \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsubsection{三类指对同构}
+
+\textbf{(1) 积型同构}
+\[
+a\e^a \le b\ln b = (\ln b)\e^{\ln b}
+\]
+构造 $F(x) = x\e^x$，由单调性：$F(a) \le F(\ln b) \Rightarrow a \le \ln b$。技巧：积型两边取对数最快捷！
+
+\textbf{(2) 商型同构}
+\[
+\frac{\e^a}{a} < \frac{b}{\ln b} = \frac{\e^{\ln b}}{\ln b}
+\]
+构造 $F(x) = \frac{\e^x}{x}$。
+
+\textbf{(3) 和差型同构}
+\[
+\e^a \pm a < b \pm \ln b = \e^{\ln b} \pm \ln b
+\]
+构造 $F(x) = \e^x \pm x$。
+
+\subsubsection{同构法处理极值点偏移的经典套路}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item 先用同构将 $f(x_1)=f(x_2)$ 化简为标准形式
+  \item 再套用对称化构造、比值代换或 ALG 不等式
+  \item "脱去同构的外衣，本质就是极值点偏移"
+\end{enumerate}
+
+%-------------------------------------------------------------------------------
+
+\subsection{方法六：泰勒展开分析法（理解本质，辅助探路）}
+
+泰勒展开在高考答题中\textbf{不能直接引用}，但可以用来：
+\begin{itemize}
+  \item 快速判断偏移方向（看三阶导符号）
+  \item 预估不等式中常数的最优值
+  \item 理解题目命题的深层逻辑
+\end{itemize}
+
+\subsubsection{判定原理}
+
+在极值点 $x_0$ 处展开：
+\[
+\begin{aligned}
+f(x_1) &= f(x_0) + \frac{f''(x_0)}{2}(x_1-x_0)^2 + \frac{f'''(x_0)}{6}(x_1-x_0)^3 + \cdots \\
+f(x_2) &= f(x_0) + \frac{f''(x_0)}{2}(x_2-x_0)^2 + \frac{f'''(x_0)}{6}(x_2-x_0)^3 + \cdots
+\end{aligned}
+\]
+由 $f(x_1)=f(x_2)$ 相减，保留到三阶项可得偏移方向：
+\begin{itemize}
+  \item $f'''(x_0) \neq 0$ → 偏移产生
+  \item $f'''(x_0) > 0$ → 右偏（$x_1+x_2 < 2x_0$）
+  \item $f'''(x_0) < 0$ → 左偏（$x_1+x_2 > 2x_0$）
+\end{itemize}
+
+%-------------------------------------------------------------------------------
+
+\subsection{六大方法对比总结}
+
+\begin{table}[htbp]
+\centering
+\caption{六大方法对比}
+\begin{tabular}{@{}p{2cm}p{3cm}p{1.2cm}p{2.2cm}p{2.8cm}@{}}
+\toprule
+\textbf{方法} & \textbf{适用场景} & \textbf{难度} & \textbf{答题使用} & \textbf{典型特征} \\
+\midrule
+对称化构造 & 几乎所有极值点偏移题 & ★★★ & \checkmark 标准解法 & $F(x)=f(x)-f(2x_0-x)$ \\
+比值代换   & 含 $\ln x$ 的函数 & ★★☆ & \checkmark 常用写法 & 设 $t=x_2/x_1$，消元化单变量 \\
+差值代换   & 含 $\e^x$ 的函数 & ★★☆ & \checkmark 常用写法 & 设 $t=x_2-x_1$，利用指数运算 \\
+ALG 不等式 & 能凑对数均值形式 & ★☆☆ & \checkmark（需先证）& 快速秒杀，极简 \\
+同构法     & 指对混合型复杂函数 & ★★★ & \checkmark 需要功底 & 先化简再套标准方法 \\
+泰勒展开   & 所有题（探路用）& — & × 不能直接写 & 判断方向、预估算式 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%###############################################################################
+
+\section{拐点偏移}
+
+\subsection{概念}
+
+拐点偏移是极值点偏移的"二阶版本"：
+
+\begin{table}[htbp]
+\centering
+\caption{极值点偏移 vs 拐点偏移}
+\begin{tabular}{@{}p{2.5cm}p{4.5cm}p{4.5cm}@{}}
+\toprule
+\textbf{对比维度} & \textbf{极值点偏移} & \textbf{拐点偏移} \\
+\midrule
+对称对象 & 关于 $x = x_0$ 的轴对称 & 关于 $(x_0, f(x_0))$ 的中心对称 \\
+方程条件 & $f'(x_0) = 0$（极值点） & $f''(x_0) = 0$（拐点） \\
+已知条件 & $f(x_1) = f(x_2)$ & $f'(x_1) = f'(x_2)$ 或 $f(x_1)+f(x_2)=2f(x_0)$ \\
+待证结论 & $x_1+x_2 \gtrless 2x_0$ & 同上（$x_0$ 为拐点横坐标） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{拐点偏移的解法}
+
+拐点偏移的解法与极值点偏移\textbf{思路一致}，区别在于构造函数的形式：
+
+\begin{table}[htbp]
+\centering
+\caption{拐点偏移的构造函数}
+\begin{tabular}{@{}p{3.5cm}p{8cm}@{}}
+\toprule
+\textbf{问题类型} & \textbf{构造函数} \\
+\midrule
+极值点偏移（和型）  & $F(x) = f(x) - f(2x_0 - x)$ \\
+拐点偏移（函数值型）& $F(x) = f(x) + f(2x_0 - x) - 2f(x_0)$ \\
+拐点偏移（导数值型）& $F(x) = f'(x) - f'(2x_0 - x)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{importantbox}
+解拐点偏移题往往需要先通过极值点偏移的方法挖掘出 $x_1+x_2$ 与 $2x_0$ 的关系这一隐藏条件，再完成后续证明。
+\end{importantbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.6]
+  \draw[->,thick,gray] (-2.5,0) -- (2.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-2.5) -- (0,2.5) node[above] {$y$};
+
+  % 三次函数（关于原点中心对称 → 无拐点偏移）
+  \draw[thick, mainblue, domain=-1.8:1.8, samples=100, smooth]
+    plot (\x, {\x*\x*\x/3 - \x});
+
+  % 拐点
+  \fill[examplered] (0, 0) circle (1.3pt) node[above right=2pt, font=\footnotesize] {拐点};
+
+  % 切线（拐点处）
+  \draw[proofpurple, dashed, domain=-1.8:1.8, samples=2]
+    plot (\x, {-\x});
+  \node[proofpurple, font=\footnotesize] at (-1.5, 1.8) {拐点处切线};
+
+  \node[font=\small\kaishu, align=center] at (0, -2.2)
+    {$f(x)=\frac{x^3}{3}-x$，拐点 $(0,0)$，$f''(0)=0$};
+\end{tikzpicture}
+\caption{拐点偏移示意：三次函数的拐点}
+\label{fig:inflection}
+\end{figure}
+
+%###############################################################################
+
+\section{极值点偏移经典例题精讲}
+
+\subsection{例题 1：加法型 · 对称化构造（2016 全国Ⅰ卷）}
+
+\begin{example}
+已知 $f(x) = (x-2)\e^x + a(x-1)^2$ 有两个零点 $x_1, x_2$。
+
+(1) 求 $a$ 的取值范围；\qquad
+(2) 证明：$x_1 + x_2 < 2$。
+\end{example}
+
+\begin{proof}[解析]
+\textbf{动机：} 本题是标准的加法型极值点偏移问题。先由(1)确定参数范围与单调性，再利用对称化构造法证明偏移方向。
+
+\textbf{(1)} 求导：
+\[
+f'(x) = (x-1)\e^x + 2a(x-1) = (x-1)(\e^x + 2a)
+\]
+
+\begin{itemize}
+  \item 当 $a \ge 0$ 时，$x=1$ 是唯一驻点。分析单调性可得 $f(1) < 0$ 时恰有两个零点，解得 $0 < a < \frac{\e}{2}$。
+  \item 当 $a < 0$ 时，$\e^x+2a = 0$ 还有一个驻点 $x = \ln(-2a)$，需分类讨论。
+\end{itemize}
+
+最终答案：$a \in \left(0, \frac{\e}{2}\right)$。
+
+\textbf{(2)} 由 (1) 知 $a > 0$，$f(x)$ 在 $(-\infty, 1)$ 递减，在 $(1, +\infty)$ 递增，极值点 $x_0 = 1$。
+
+不妨设 $x_1 < 1 < x_2$。要证 $x_1+x_2 < 2$，即证 $x_1 < 2-x_2$。
+
+由于 $x_1 < 1$ 且 $2-x_2 < 1$，两者都在递减区间，故只需证：
+\[
+f(x_1) > f(2-x_2) \quad \text{（递减区间，自变量小的函数值大）}
+\]
+由 $f(x_1) = f(x_2) = 0$，即需证 $f(x_2) > f(2-x_2)$。
+
+令 $F(x) = f(x) - f(2-x)$（$x > 1$），只需证 $F(x_2) > 0$。
+
+求导并化简可证 $F(x) > 0$ 在 $(1, +\infty)$ 恒成立，故 $x_1+x_2 < 2$。
+\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+\textbf{关键点}：向 $f(x)$ 的单调区间"靠拢"——$2-x_2 < 1$ 且 $x_1 < 1$，都在递减区间，才能用单调性比较。
+\end{importantbox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 2：乘积型 · 比值代换}
+
+\begin{example}
+已知 $f(x) = x\ln x$，$x_1 \neq x_2$ 且 $f(x_1) = f(x_2)$，证明：$x_1x_2 < 1$。
+\end{example}
+
+\begin{proof}[解析]
+\textbf{动机：} $x\ln x$ 的极值点 $x_0 = \frac{1}{\e}$，这是一个乘积型极值点偏移问题。我们先用对称化构造（积型），再用比值代换展示两种思路。
+
+$f'(x) = \ln x + 1$，极值点 $x_0 = \frac{1}{\e}$。
+\begin{itemize}
+  \item $(0, \frac{1}{\e})$ 上 $f'(x) < 0$，$f(x)$ 递减
+  \item $(\frac{1}{\e}, +\infty)$ 上 $f'(x) > 0$，$f(x)$ 递增
+\end{itemize}
+不妨设 $0 < x_1 < \frac{1}{\e} < x_2$。
+
+\textbf{法一（对称化构造——积型）：}
+
+构造 $F(x) = f(x) - f\left(\frac{1}{x}\right) = x\ln x - \frac{1}{x}\ln\frac{1}{x} = \ln x\left(x+\frac{1}{x}\right)$。
+
+当 $x \in (0, \frac{1}{\e})$ 时，$\ln x < -1 < 0$，$x+\frac{1}{x} > 2 > 0$，故 $F(x) < 0$。
+
+即 $f(x_1) < f\left(\frac{1}{x_1}\right)$，由 $f(x_1) = f(x_2)$ 得 $f(x_2) < f\left(\frac{1}{x_1}\right)$。
+
+由于 $x_2 > \frac{1}{\e}$ 且 $\frac{1}{x_1} > \e > \frac{1}{\e}$，两者都在递增区间，故 $x_2 < \frac{1}{x_1}$，即 $x_1x_2 < 1$。
+
+\textbf{法二（比值代换）：}
+
+由 $x_1\ln x_1 = x_2\ln x_2$，设 $t = \frac{x_2}{x_1} > 1$，则 $x_2 = tx_1$。
+
+代入并化简可得 $\ln x_1 = \frac{t\ln t}{1-t}$，$\ln x_2 = \frac{\ln t}{1-t}$。
+
+要证 $x_1x_2 < 1 \iff \ln x_1 + \ln x_2 < 0$，即：
+\[
+\frac{t\ln t}{1-t} + \frac{\ln t}{1-t} < 0 \iff \frac{(t+1)\ln t}{1-t} < 0
+\]
+由于 $t > 1$，$1-t < 0$，$t+1 > 0$，$\ln t > 0$，故不等式成立。
+\hfill $\square$
+\end{proof}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 3：用 ALG 不等式秒杀}
+
+\begin{example}
+已知 $f(x) = x - \ln x$，若 $x_1 < x_2$ 且 $f(x_1) = f(x_2)$，求证：$x_1 + x_2 > 2$。
+\end{example}
+
+\begin{proof}[解析（ALG 不等式秒杀版）]
+$f(x_1) = f(x_2) \Rightarrow x_1 - \ln x_1 = x_2 - \ln x_2$
+
+移项得：$x_2 - x_1 = \ln x_2 - \ln x_1$
+
+即：
+\[
+\frac{x_2 - x_1}{\ln x_2 - \ln x_1} = 1
+\]
+由对数均值不等式（右半边）：
+\[
+\frac{x_2 - x_1}{\ln x_2 - \ln x_1} < \frac{x_1 + x_2}{2}
+\]
+因此 $1 < \frac{x_1+x_2}{2}$，即 $x_1+x_2 > 2$。\hfill $\square$
+\end{proof}
+
+\begin{summarybox}
+\textbf{点评}：三步秒杀。但大题中需先花三行证明对数均值不等式。
+\end{summarybox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 4：同构法解极值点偏移（2022 全国甲卷第 21 题）}
+
+\begin{example}
+已知 $f(x) = \frac{\e^x}{x} - \ln x + x - a$。
+
+(1) 若 $f(x) \ge 0$ 恒成立，求 $a$ 的取值范围；
+
+(2) 若 $f(x)$ 有两个零点 $x_1, x_2$，证明：$x_1x_2 < 1$。
+\end{example}
+
+\begin{proof}[解析（同构视角）]
+\textbf{(1)}
+\[
+f(x) = \frac{\e^x}{x} - \ln x + x - a = \e^{x-\ln x} - \ln x + x - a
+\]
+令 $t = x - \ln x \ge 1$（由 $\ln x \le x-1$ 知 $t \ge 1$），则 $\frac{\e^x}{x} = \e^t$。
+
+故 $f(x) = \e^t + t - a$，其中 $t = x - \ln x \ge 1$。
+
+由 $g(t) = \e^t + t$ 在 $[1, +\infty)$ 递增，$g(t)_{\min} = g(1) = \e + 1$。
+
+所以 $f(x) \ge 0 \iff a \le \e^t + t$ 恒成立 $\iff a \le \e + 1$。
+
+\textbf{(2)} 由 $f(x_1)=f(x_2)=0$ 得：
+\[
+\frac{\e^{x_1}}{x_1} - \ln x_1 + x_1 = \frac{\e^{x_2}}{x_2} - \ln x_2 + x_2 = a
+\]
+令 $t_1 = x_1 - \ln x_1$，$t_2 = x_2 - \ln x_2$，则 $\e^{t_1} + t_1 = \e^{t_2} + t_2 = a$。
+
+由 $g(t) = \e^t + t$ 严格递增，得 $t_1 = t_2$，即：
+\[
+x_1 - \ln x_1 = x_2 - \ln x_2 \Rightarrow \frac{x_2 - x_1}{\ln x_2 - \ln x_1} = 1
+\]
+由对数均值不等式（左半边）：$\frac{x_2-x_1}{\ln x_2 - \ln x_1} > \sqrt{x_1x_2}$
+
+得 $1 > \sqrt{x_1x_2}$，即 $x_1x_2 < 1$。
+\hfill $\square$
+\end{proof}
+
+\begin{summarybox}
+\textbf{点评}：同构将复杂的 $\frac{\e^x}{x}$ 和 $x - \ln x$ 统一为 $\e^t + t$，化繁为简。命制此题的核心就是同构。
+\end{summarybox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 5：拐点偏移}
+
+\begin{example}
+（2018 合肥三模）已知 $f(x) = \e^x - \frac{1}{2}x^2 - ax$ 有两个极值点 $x_1, x_2$（$x_1 < x_2$）。
+
+求证：$f(x_1) + f(x_2) > 2$。
+\end{example}
+
+\begin{proof}[解析]
+$f'(x) = \e^x - x - a$，$f''(x) = \e^x - 1$。拐点为 $x = 0$（$f''(0)=0$）。
+
+由题意 $f'(x_1) = f'(x_2) = 0$，即：
+\[
+\e^{x_1} - x_1 = \e^{x_2} - x_2 = a
+\]
+令 $h(x) = \e^x - x$，则 $h(x_1) = h(x_2) = a$。$h'(x) = \e^x - 1$，极值点 $x=0$。
+
+$h(x)$ 在 $(-\infty, 0)$ 递减，$(0, +\infty)$ 递增。
+
+由于 $h(x_1) = h(x_2)$ 且 $x_1 \neq x_2$，不妨设 $x_1 < 0 < x_2$。
+
+由 $h(x)$ 的极值点偏移性质，可证 $x_1 + x_2 < 0$。
+
+然后，$f(x_1) + f(x_2) > f(x_1) + f(-x_1)$（利用 $x_2 > -x_1$ 和单调性）。
+
+构造 $F(x) = f(x) + f(-x) = \e^x + \e^{-x} - x^2$（$a$ 项抵消），
+
+求导得 $F'(x) = \e^x - \e^{-x} - 2x$，$F''(x) = \e^x + \e^{-x} - 2 \ge 0$，
+
+故 $F'(x)$ 递增，$F'(0) = 0$，因此 $F(x)$ 在 $(-\infty, 0)$ 递减，在 $(0, +\infty)$ 递增。
+
+$F(x) \ge F(0) = 2$，即 $f(x_1) + f(x_2) > 2$。
+\hfill $\square$
+\end{proof}
+
+\begin{summarybox}
+\textbf{点评}：此题巧妙地将拐点偏移与极值点偏移结合——需先用极值点偏移得出 $x_1+x_2<0$ 这一隐藏条件，再完成拐点偏移的证明。
+\end{summarybox}
+
+\newpage
+
+%###############################################################################
+%  第二部分：切线放缩
+%###############################################################################
+
+\part{切线放缩}
+
+\section{核心原理——凹凸性}
+
+\subsection{切线放缩的本质}
+
+切线放缩的本质是\textbf{利用函数的凹凸性，用一次函数（切线）来界定超越函数}：
+
+\begin{table}[htbp]
+\centering
+\caption{凹凸性与切线位置关系}
+\begin{tabular}{@{}p{2.2cm}p{2.2cm}p{3.5cm}p{4.5cm}@{}}
+\toprule
+\textbf{凹凸性} & \textbf{二阶导} & \textbf{切线与曲线的关系} & \textbf{放缩方向} \\
+\midrule
+下凸（凹函数）& $f''(x) > 0$ & 切线在曲线\textbf{下方} & $f(x) \ge f(x_0) + f'(x_0)(x-x_0)$ \\
+上凸（凸函数）& $f''(x) < 0$ & 切线在曲线\textbf{上方} & $f(x) \le f(x_0) + f'(x_0)(x-x_0)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{summarybox}
+\textbf{记忆口诀}：下凸切在下，上凸切在上。指数下凸，对数上凸。
+\end{summarybox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.4]
+% ======== 下凸 (如 e^x) ========
+\begin{scope}
+  \draw[->,thick,gray] (-1.2,0) -- (2.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-0.5) -- (0,4.5) node[above] {$y$};
+
+  % e^x 曲线
+  \draw[thick, mainblue, domain=-0.8:1.8, samples=100, smooth]
+    plot (\x, {exp(\x)});
+  \node[mainblue, font=\footnotesize] at (1.8, 4.2) {$f(x)=\e^x$};
+  \node[font=\small\heiti, mainblue] at (0.5, -0.8) {下凸：$f''(x)>0$};
+
+  % 切线在 x=0
+  \draw[thick, examplered, domain=-0.8:1.8, samples=2]
+    plot (\x, {1 + \x});
+  \node[examplered, font=\footnotesize] at (1.5, 2.2) {切线 $y=x+1$};
+  \node[examplered, font=\footnotesize] at (1.5, 1.8) {（在曲线下方）};
+
+  % 切点
+  \fill[examplered] (0, 1) circle (1.5pt) node[left=2pt, font=\footnotesize] {$(0,1)$};
+\end{scope}
+
+% ======== 上凸 (如 ln x) ========
+\begin{scope}[xshift=5.5cm]
+  \draw[->,thick,gray] (-0.5,0) -- (4.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-1.8) -- (0,2.5) node[above] {$y$};
+
+  % ln x 曲线
+  \draw[thick, mainblue, domain=0.08:4.5, samples=150, smooth]
+    plot (\x, {ln(\x)});
+  \node[mainblue, font=\footnotesize] at (3.5, 1.5) {$f(x)=\ln x$};
+  \node[font=\small\heiti, mainblue] at (1.5, -2.2) {上凸：$f''(x)<0$};
+
+  % 切线在 x=1
+  \draw[thick, examplered, domain=-0.3:4.0, samples=2]
+    plot (\x, {\x - 1});
+  \node[examplered, font=\footnotesize] at (3.5, 2.8) {切线 $y=x-1$（在曲线上方）};
+
+  % 切点
+  \fill[examplered] (1, 0) circle (1.5pt) node[above right=2pt, font=\footnotesize] {$(1,0)$};
+\end{scope}
+
+\node[font=\small\kaishu] at (4.75, -3) {图：凹凸性与切线位置关系};
+\end{tikzpicture}
+\caption{凹凸性决定切线在曲线的上方还是下方}
+\label{fig:convexity}
+\end{figure}
+
+\subsection{为什么是"放缩"}
+
+切线是一次函数（多项式），而 $\e^x$、$\ln x$、$\sin x$ 等是超越函数。用切线不等式可以将：
+\begin{itemize}
+  \item \textbf{超越函数 → 一次函数}（一阶放缩，最松）
+  \item \textbf{超越函数 → 二次函数}（二阶放缩，更紧）
+\end{itemize}
+从而将复杂的超越不等式转化为可处理的多项式不等式。
+
+%###############################################################################
+
+\section{四大基础切线不等式}
+
+这四条是\textbf{所有切线放缩的"母不等式"}：
+
+\subsection{不等式 ①：$\e^x \ge x + 1$}
+
+\begin{tcolorbox}[enhanced, colback=mainblue!5, colframe=mainblue!60, sharp corners]
+\begin{tabular}{@{}p{2cm}p{8cm}@{}}
+\textbf{取等条件} & $x = 0$ \\
+\textbf{切点}     & $(0, 1)$ \\
+\textbf{切线方程} & $y = x + 1$ \\
+\textbf{凹凸性}   & $f''(x) = \e^x > 0$，下凸，切线在曲线下方 \\
+\textbf{证明}     & 令 $g(x) = \e^x - x - 1$，$g'(x) = \e^x - 1$，$g(x) \ge g(0) = 0$ \\
+\end{tabular}
+\end{tcolorbox}
+
+\subsection{不等式 ②：$\e^x \ge \e x$}
+
+\begin{tcolorbox}[enhanced, colback=theoremgreen!5, colframe=theoremgreen!60, sharp corners]
+\begin{tabular}{@{}p{2cm}p{8cm}@{}}
+\textbf{取等条件} & $x = 1$ \\
+\textbf{切点}     & $(1, \e)$，切线过原点 \\
+\textbf{切线方程} & $y = \e x$ \\
+\end{tabular}
+\end{tcolorbox}
+
+\subsection{不等式 ③：$\ln x \le x - 1$}
+
+\begin{tcolorbox}[enhanced, colback=examplered!5, colframe=examplered!60, sharp corners]
+\begin{tabular}{@{}p{2cm}p{8cm}@{}}
+\textbf{取等条件} & $x = 1$ \\
+\textbf{切点}     & $(1, 0)$ \\
+\textbf{切线方程} & $y = x - 1$ \\
+\textbf{凹凸性}   & $f''(x) = -\frac{1}{x^2} < 0$，上凸，切线在曲线上方 \\
+\textbf{证明}     & 令 $g(x) = \ln x - x + 1$，$g'(x) = \frac{1}{x} - 1$，$g(x) \le g(1) = 0$ \\
+\end{tabular}
+\end{tcolorbox}
+
+\subsection{不等式 ④：$\ln x \le \frac{x}{\e}$}
+
+\begin{tcolorbox}[enhanced, colback=remarkorange!5, colframe=remarkorange!60, sharp corners]
+\begin{tabular}{@{}p{2cm}p{8cm}@{}}
+\textbf{取等条件} & $x = \e$ \\
+\textbf{切点}     & $(\e, 1)$，切线过原点 \\
+\textbf{切线方程} & $y = \frac{x}{\e}$ \\
+\textbf{与 ③ 的关系} & 在 ③ 中用 $\frac{x}{\e}$ 替换 $x$ 即得 \\
+\end{tabular}
+\end{tcolorbox}
+
+\begin{explorebox}
+\textbf{记忆技巧}：$\e^x \ge x+1$ 和 $\ln x \le x-1$ 是\textbf{互逆}的——对 $\e^x \ge x+1$ 两边取对数得 $x \ge \ln(x+1)$，换元即 $\ln x \le x-1$。
+
+这揭示了指数与对数的深层对偶关系——正是这种对偶性使同构法成为可能。
+\end{explorebox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.6]
+  \draw[->,thick,gray] (-0.3,0) -- (5.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-2.2) -- (0,5.5) node[above] {$y$};
+
+  % e^x
+  \draw[thick, mainblue, domain=-0.3:1.9, samples=150, smooth]
+    plot (\x, {exp(\x)});
+  \node[mainblue, font=\footnotesize] at (1.8, 5.2) {$y=\e^x$};
+
+  % 切线 y = x+1 (x=0)
+  \draw[thick, examplered, dashed, domain=-0.8:2.0, samples=2]
+    plot (\x, {\x + 1});
+  \node[examplered, font=\footnotesize, rotate=45] at (1.5, 2.8) {$y=x+1$};
+
+  % 切线 y = ex (x=1)
+  \draw[thick, theoremgreen, dashed, domain=-0.3:1.5, samples=2]
+    plot (\x, {2.71828*\x});
+  \node[theoremgreen, font=\footnotesize, rotate=70] at (1.2, 3.8) {$y=\e x$};
+
+  % ln x
+  \draw[thick, proofpurple, domain=0.08:5.0, samples=200, smooth]
+    plot (\x, {ln(\x)});
+  \node[proofpurple, font=\footnotesize] at (4.5, 1.7) {$y=\ln x$};
+
+  % 切线 y = x-1 (x=1)
+  \draw[thick, remarkorange, dashed, domain=-0.3:3.5, samples=2]
+    plot (\x, {\x - 1});
+  \node[remarkorange, font=\footnotesize, rotate=45] at (3.0, 2.3) {$y=x-1$};
+
+  % 切点
+  \fill[examplered] (0, 1) circle (1.3pt) node[left=1pt, font=\tiny] {$(0,1)$};
+  \fill[theoremgreen] (1, 2.718) circle (1.3pt);
+  \fill[proofpurple] (1, 0) circle (1.3pt);
+  \fill[remarkorange] (2.718, 1) circle (1.3pt);
+
+  \node[font=\small\kaishu, text width=10cm, align=center] at (2.5, -2.8)
+    {图：四大基础切线不等式在图像上的对应关系};
+\end{tikzpicture}
+\caption{四大基础切线不等式全览}
+\label{fig:four-basic}
+\end{figure}
+
+%###############################################################################
+
+\section{指数放缩族}
+
+以 $\e^x \ge x+1$ 为母不等式，通过\textbf{变量代换}可衍生出全部指数放缩：
+
+\subsection{基本衍生}
+
+\begin{table}[htbp]
+\centering
+\caption{指数放缩——基本衍生}
+\begin{tabular}{@{}p{2.8cm}p{4.5cm}p{2.5cm}@{}}
+\toprule
+\textbf{放缩式} & \textbf{推导方式} & \textbf{取等条件} \\
+\midrule
+$\e^x \ge x + 1$         & 母不等式                  & $x=0$ \\
+$\e^x \ge \e x$          & 用 $x-1$ 替换 $x$        & $x=1$ \\
+$\e^{x-1} \ge x$         & 用 $x-1$ 替换 $x$ 后移项 & $x=1$ \\
+$\e^{x+a} \ge x + a + 1$ & 用 $x+a$ 替换 $x$        & $x=-a$ \\
+$\e^{kx} \ge kx + 1$     & 用 $kx$ 替换 $x$         & $x=0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{高级衍生}
+
+\begin{table}[htbp]
+\centering
+\caption{指数放缩——高级衍生}
+\begin{tabular}{@{}p{3.5cm}p{4cm}p{3cm}@{}}
+\toprule
+\textbf{放缩式} & \textbf{推导方式} & \textbf{用途} \\
+\midrule
+$x\e^x = \e^{x+\ln x} \ge x + \ln x + 1$     & 指数替换 & 处理 $x\e^x$ 型 \\
+$\frac{\e^x}{x} = \e^{x-\ln x} \ge x - \ln x + 1$ & 指数替换 & 处理 $\frac{\e^x}{x}$ 型 \\
+$\e^x \le \frac{1}{1-x} \; (x<1)$            & 换元后取倒数 & 反向放缩 \\
+$\e^x \ge 1 + x + \frac{x^2}{2} \; (x \ge 0)$ & 二阶泰勒 & 更紧的下界 \\
+$\e^x \ge 1 + x + \frac{x^2}{2} + \frac{x^3}{6} \; (x \ge 0)$ & 三阶泰勒 & 极紧的下界 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{importantbox}
+泰勒展开的放缩在答题中不能直接引用，但可以用来"探路"（找到最优参数）。
+\end{importantbox}
+
+%###############################################################################
+
+\section{对数放缩族}
+
+以 $\ln x \le x-1$ 为母不等式，通过变量代换可衍生出\textbf{强度不同}的各级放缩：
+
+\subsection{基本衍生}
+
+\begin{table}[htbp]
+\centering
+\caption{对数放缩——基本衍生}
+\begin{tabular}{@{}p{3cm}p{4cm}p{2cm}p{1.5cm}@{}}
+\toprule
+\textbf{放缩式}         & \textbf{推导方式}                 & \textbf{取等条件} & \textbf{方向} \\
+\midrule
+$\ln x \le x - 1$       & 母不等式                          & $x=1$ & 上界 \\
+$\ln(x+1) \le x$        & 用 $x+1$ 替换 $x$                & $x=0$ & 上界 \\
+$\ln x \ge 1 - \frac{1}{x}$ & 用 $\frac{1}{x}$ 替换 $x$ 后取负 & $x=1$ & \textbf{下界} \\
+$\ln x \le \frac{x}{\e}$& 用 $\frac{x}{\e}$ 替换 $x$       & $x=\e$& 上界 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{importantbox}
+\textbf{特别注意}：$\ln x \ge 1 - \frac{1}{x}$ 是\textbf{下界}估计（方向翻转），它和 $\ln x \le x-1$ 从两侧夹住了 $\ln x$：
+\[
+1 - \frac{1}{x} \le \ln x \le x - 1 \quad (x > 0)
+\]
+\end{importantbox}
+
+\subsection{进阶放缩——力度由松到紧}
+
+在区间 $[1, +\infty)$ 上，对 $\ln x$ 的放缩力度排序（由上界从松到紧）：
+
+\[
+x-1 \; > \; \frac{x^2-1}{2x} = \frac{x-\frac{1}{x}}{2} \; > \; \frac{2(x-1)}{x+1} \; > \; \frac{4(\sqrt{x}-1)}{\sqrt{x}+1} \; > \; 1-\frac{1}{x}
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{对数放缩力度对比}
+\begin{tabular}{@{}p{3.5cm}p{2.5cm}p{1.8cm}p{3cm}@{}}
+\toprule
+\textbf{放缩式} & \textbf{名称} & \textbf{取等} & \textbf{证明} \\
+\midrule
+$\ln x \le x-1$ & 切线放缩（最松）& $x=1$ & 求导即证 \\
+$\ln x \le \frac{1}{2}(x-\frac{1}{x})$ & 双撇函数放缩 & $x=1$ & 构造 $g(x) = \frac{1}{2}(x-\frac{1}{x}) - \ln x$ \\
+$\ln x \le \frac{2(x-1)}{x+1}$ & 对数均值放缩 & $x=1$ & ALG 不等式的变形 \\
+$\ln x \le \frac{4(\sqrt{x}-1)}{\sqrt{x}+1}$ & 根式放缩 & $x=1$ & 换元 $t = \sqrt{x}$ \\
+$\ln x \ge 1 - \frac{1}{x}$ & 类反比例放缩 & $x=1$ & $\ln x \le x-1$ 中替换 $x \to \frac{1}{x}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{summarybox}
+\textbf{选择原则}：题目要求的精度越高，选择越"紧"的放缩。若精度不够，可以换用更紧的放缩或改用多次放缩。
+\end{summarybox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=2.0]
+  % 坐标轴
+  \draw[->,thick,gray] (-0.2,0) -- (4.5,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-2.5) -- (0,3.5) node[above] {$y$};
+
+  % ln x —— 基准曲线
+  \draw[thick, mainblue, domain=0.05:4.5, samples=200, smooth]
+    plot (\x, {ln(\x)});
+  \node[mainblue, font=\footnotesize] at (3.8, 1.5) {$y=\ln x$};
+
+  % 上界1: y = x-1（最松）
+  \draw[examplered, domain=-0.1:4.5, samples=2, densely dashed]
+    plot (\x, {\x - 1});
+  \node[examplered, font=\footnotesize, rotate=45] at (3.3, 2.6) {$y=x-1$（最松）};
+
+  % 上界2: y = (x^2-1)/(2x) = (x-1/x)/2
+  \draw[theoremgreen, domain=0.22:4.5, samples=100, densely dotted]
+    plot (\x, {(\x - 1/\x)/2});
+  \node[theoremgreen, font=\footnotesize] at (0.8, 2.0) {$y=\frac{x-1/x}{2}$};
+
+  % 上界3: y = 2(x-1)/(x+1)
+  \draw[remarkorange, domain=0.0:4.5, samples=100, dashdotted]
+    plot (\x, {2*(\x-1)/(\x+1)});
+  \node[remarkorange, font=\footnotesize] at (3.5, -0.5) {$y=\frac{2(x-1)}{x+1}$};
+
+  % 下界: y = 1-1/x
+  \draw[proofpurple, domain=0.25:4.5, samples=100, loosely dashed]
+    plot (\x, {1 - 1/\x});
+  \node[proofpurple, font=\footnotesize] at (0.5, -1.5) {$y=1-\frac{1}{x}$（下界）};
+
+  % 切点
+  \fill[examplered] (1, 0) circle (1.2pt);
+  \node[font=\tiny] at (1, 0.15) {$(1,0)$};
+
+  % 区域标注
+  \node[font=\small\kaishu, text width=12cm, align=center] at (2.2, -2.8)
+    {图：$\ln x$ 的各级放缩——从松到紧，多线夹逼};
+\end{tikzpicture}
+\caption{对数函数的各级放缩对比}
+\label{fig:log-bounds}
+\end{figure}
+
+%###############################################################################
+
+\section{三角函数放缩}
+
+\subsection{正弦放缩}
+
+\begin{table}[htbp]
+\centering
+\caption{正弦函数常用放缩}
+\begin{tabular}{@{}p{3cm}p{2cm}p{4cm}@{}}
+\toprule
+\textbf{不等式} & \textbf{条件} & \textbf{来源} \\
+\midrule
+$\sin x < x$         & $x > 0$ & 单位圆几何意义 \\
+$\sin x > x$         & $x < 0$ & 奇函数对称 \\
+$\sin x < x < \tan x$& $x \in (0, \frac{\pi}{2})$ & 经典三角不等式链 \\
+$\sin x \ge x - \frac{x^3}{6}$ & $x \ge 0$ & 三阶泰勒展开 \\
+$\sin x \ge \frac{2}{\pi}x$ & $x \in [0, \frac{\pi}{2}]$ & 线性下界 \\
+$\lvert\sin x\rvert \le 1$ & $x \in \R$ & 有界性放缩（最常用） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{余弦放缩}
+
+\begin{table}[htbp]
+\centering
+\caption{余弦函数常用放缩}
+\begin{tabular}{@{}p{3cm}p{2cm}p{4cm}@{}}
+\toprule
+\textbf{不等式} & \textbf{条件} & \textbf{来源} \\
+\midrule
+$\cos x \le 1$                    & $x \in \R$ & 有界性放缩 \\
+$\cos x \ge 1 - \frac{x^2}{2}$    & $x \in \R$ & 二阶泰勒展开 \\
+$\lvert\cos x\rvert \le 1$       & $x \in \R$ & 有界性放缩 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{使用场景}
+
+三角函数放缩在以下场景中极为重要：
+\begin{itemize}
+  \item 含 $\sin x$ 或 $\cos x$ 的不等式证明
+  \item 利用 $\lvert\sin x\rvert \le 1$、$\lvert\cos x\rvert \le 1$ 进行"松放缩"消去震荡项
+  \item 零点存在性证明中处理震荡函数
+\end{itemize}
+
+%###############################################################################
+
+\section{进阶技巧}
+
+\subsection{双切线放缩（剪刀模型）}
+
+\begin{methodbox}[双切线放缩]
+\textbf{适用场景}：需要从\textbf{两侧}夹逼一个函数的取值范围，或估计双零点的差值。
+
+\textbf{核心操作}：
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item 在图像上选取两个切点，分别做切线
+  \item 一条切线在曲线上方（上界），一条在曲线下方（下界）
+  \item 用两条切线的不等式形成不等式链，完成夹逼
+\end{enumerate}
+
+\textbf{典型应用}：估计 $x_2 - x_1$ 的范围。
+\end{methodbox}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.3]
+  % === 坐标轴 ===
+  \draw[->,thick,gray] (-3.2,0) -- (3.8,0) node[right] {$x$};
+  \draw[->,thick,gray] (0,-1.5) -- (0,6.5) node[above] {$y$};
+
+  % === 曲线 f(x) = x³/2 - 2x + 2 ===
+  % f''(x)=3x, 拐点 x=0
+  % x<0: 上凸 (f''<0), 切线在曲线上方
+  % x>0: 下凸 (f''>0), 切线在曲线下方
+  \draw[thick, mainblue, domain=-2.6:3.0, samples=200, smooth,
+        name path=curve]
+    plot (\x, {0.5*\x*\x*\x - 2*\x + 2});
+  \node[mainblue, font=\footnotesize] at (2.8, 5.2) {$y=f(x)$};
+
+  % === 拐点 ===
+  \fill[proofpurple] (0, 2) circle (1.8pt)
+    node[above right=2pt, font=\footnotesize\heiti] {拐点};
+  \node[proofpurple, font=\tiny] at (0, 1.6) {$f''=0$};
+
+  % === 左切点：x₁ = -1.2 ===
+  % f(-1.2) = -1.728/2 + 2.4 + 2 = -0.864 + 4.4 = 3.536
+  % f'(-1.2) = 3*1.44/2 - 2 = 2.16 - 2 = 0.16
+  % 切线：y = 0.16(x+1.2) + 3.536 = 0.16x + 3.728
+  % f''(-1.2) = -3.6 < 0 → 上凸 → 切线在曲线上方
+  \fill[examplered] (-1.2, 3.536) circle (2pt);
+  \node[examplered, font=\footnotesize, above left=1pt] at (-1.2, 3.536) {$A$};
+  \draw[thick, examplered, domain=-1.8:3.8, samples=2,
+        name path=tangentA]
+    plot (\x, {0.16*\x + 3.728});
+
+  % === 右切点：x₂ = 1.8 ===
+  % f(1.8) = 5.832/2 - 3.6 + 2 = 2.916 - 1.6 = 1.316
+  % f'(1.8) = 3*3.24/2 - 2 = 4.86 - 2 = 2.86
+  % 切线：y = 2.86(x-1.8) + 1.316 = 2.86x - 3.832
+  % f''(1.8) = 5.4 > 0 → 下凸 → 切线在曲线下方
+  \fill[theoremgreen] (1.8, 1.316) circle (2pt);
+  \node[theoremgreen, font=\footnotesize, below right=0pt] at (1.8, 1.316) {$B$};
+  \draw[thick, theoremgreen, domain=0.6:3.8, samples=2,
+        name path=tangentB]
+    plot (\x, {2.86*\x - 3.832});
+
+  % === 标注凹凸区间 ===
+  \draw[decorate, decoration={brace, amplitude=8pt, mirror}, gray, thick]
+    (-2.5, -0.3) -- (0, -0.3)
+    node[midway, below=10pt, font=\small\kaishu, align=center]
+    {上凸区间\\$f''<0$，切线在上方};
+  \draw[decorate, decoration={brace, amplitude=8pt}, gray, thick]
+    (0, -0.3) -- (3.0, -0.3)
+    node[midway, below=10pt, font=\small\kaishu, align=center]
+    {下凸区间\\$f''>0$，切线在下方};
+
+  % === 切线标签 ===
+  \node[examplered, font=\small\heiti, rotate=9]
+    at (-1.8, 3.0) {切线1（上界）};
+  \node[theoremgreen, font=\small\heiti, rotate=70]
+    at (3.0, 5.6) {切线2（下界）};
+
+  % === 剪刀口标注 ===
+  \draw[proofpurple, thick, <-]
+    (1.0, 1.2) -- (1.3, 2.3);
+  \node[proofpurple, font=\small\heiti, fill=white, inner sep=1pt]
+    at (1.3, 2.5) {剪刀口};
+
+  % === 图例说明 ===
+  \node[font=\small\kaishu, text width=14cm, align=center]
+    at (0.3, -2.0)
+    {拐点两侧凹凸性相反：左侧上凸（切线在曲线上方），右侧下凸（切线在曲线下方）。
+     两条切线一上一下，形成"剪刀口"夹逼曲线，可同时从两侧估计函数值的范围。};
+\end{tikzpicture}
+\caption{双切线放缩（剪刀模型）示意图：利用凹凸性反转，双侧夹逼}
+\label{fig:scissors}
+\end{figure}
+
+\subsection{切割线放缩（牛顿切线法思想）}
+
+对下凸函数 $f(x)$（$f''>0$）：
+\begin{itemize}
+  \item \textbf{切线}给出函数值的下界：$f(x) \ge f(x_0) + f'(x_0)(x-x_0)$
+  \item \textbf{割线}（连接两点的直线）给出函数值的上界
+\end{itemize}
+两者结合可从两侧估计函数值或零点位置。
+
+\subsection{同构 + 切线放缩}
+
+当题目中出现指对混合式（$\e^x$ 和 $\ln x$ 同时出现）时：
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item 先用\textbf{同构}技巧将表达式变形为标准形式
+  \item 再用\textbf{切线不等式}一次性放缩掉超越项
+\end{enumerate}
+
+\textbf{典型路径}：$\e^x - \ln x$ 型 → 同构为 $\e^{x} + x$ 或 $\e^{x-\ln x}$ → 切线放缩。
+
+\subsection{放缩的"取等条件一致"原则}
+
+\begin{importantbox}
+\textbf{最关键的原则}：当同时使用两个或以上放缩不等式时，必须确保所有放缩的\textbf{取等条件能同时满足}，否则会导致"放缩过度"而无法取到等号。
+
+\textbf{反例}：
+\begin{itemize}
+  \item $\e^x \ge x+1$（取等于 $x=0$） + $\ln x \le x-1$（取等于 $x=1$）
+  \item 两个取等条件 $x=0$ 和 $x=1$ 不同，同时使用会导致等号永远无法取到
+\end{itemize}
+
+\textbf{正确做法}：
+\begin{itemize}
+  \item 使用同一母不等式的不同形式，保证取等条件相同
+  \item 或仅使用一次放缩就达到目的（"一次放缩定值原则"）
+\end{itemize}
+\end{importantbox}
+
+%###############################################################################
+
+\section{切线放缩经典例题精讲}
+
+\subsection{例题 6：基础切线放缩}
+
+\begin{example}
+证明：$\e^x + \ln x > 2$。
+\end{example}
+
+\begin{proof}[解析]
+\textbf{动机：} 直接套用 $\e^x \ge x+1$ 和 $\ln x \le x-1$ 会导致取等条件不一致。需寻找在同一点取等的放缩。
+
+由 $\e^x \ge x+1$ 得 $\e^{x-1} \ge x$（取等于 $x=1$）。
+由 $\ln x \le x-1$ 得 $-\ln x \ge 1-x$（取等于 $x=1$）。
+
+将 $\e^{x-1} \ge x$ 改写为 $\e^x \ge \e x$（取等于 $x=1$）。
+
+直接令 $g(x) = \e^x + \ln x$，$g'(x) = \e^x + \frac{1}{x} > 0$ 恒成立，$g(x)$ 递增。
+
+但更简单的做法：注意到在 $x=1$ 处两者取等条件一致，分别使用 $\e^x \ge \e x$ 和 $\ln x \le x-1$：
+\[
+\e^x + \ln x \ge \e x + (x-1) = (\e+1)x - 1 \quad \text{无法直接得结论}
+\]
+
+实际上此题更宜用求导法直接做。
+\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+\textbf{教训}：取等条件一致性是切线放缩的"命门"。当无法找到一致取等条件时，应回归导数讨论。
+\end{importantbox}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 7：双切线放缩——估计零点差}
+
+\begin{example}
+（2024 模拟）已知 $f(x) = (x-1)\ln(x+1)$，方程 $f(x) = \frac{1}{\e}$ 有两个不等实根 $x_1 < x_2$。证明：
+\[
+x_2 - x_1 < 1 + \frac{1}{\e} + \frac{1}{\e \cdot \ln 2}
+\]
+\end{example}
+
+\begin{proof}[解析（思路）]
+先在两个关键点做切线：
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item 在 $(0, 0)$ 处：$f(0) = 0$，$f'(0) = -1$，切线 $y = -x$。可证 $f(x) \ge -x$（下界）。
+  \item 在 $(1, 0)$ 处：$f(1) = 0$，$f'(1) = \ln 2$，切线 $y = (x-1)\ln 2$。可证 $f(x) \ge (x-1)\ln 2$（下界）。
+\end{enumerate}
+用两条切线构造不等式链，分别估计 $x_1$ 和 $x_2$ 的位置，进而推出 $x_2 - x_1$ 的上界。
+\hfill $\square$
+\end{proof}
+
+%-------------------------------------------------------------------------------
+
+\subsection{例题 8：切线放缩求参数范围}
+
+\begin{example}
+已知 $f(x) = \e^x - \ln x - ax \ge 0$ 恒成立，求 $a$ 的取值范围。
+\end{example}
+
+\begin{proof}[解析（切线放缩探路法）]
+\textbf{动机：} 由于 $\e^x$ 下凸、$\ln x$ 上凸，考虑用切线放缩简化，找到参数的分界值。
+
+观察 $f(1) = \e - 0 - a = \e - a$，若 $f(1) \ge 0$ 则 $a \le \e$。
+
+进一步分析可知需利用更精细的放缩或分类讨论。切线放缩主要用于\textbf{探路}（找到参数的分界值），正式答题仍需要用导数分类讨论。
+\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+\textbf{实际解题中}，切线放缩主要用于\textbf{探路}（找到参数的分界值），正式答题仍需要用导数分类讨论。
+\end{importantbox}
+
+\newpage
+
+%###############################################################################
+%  第三部分：综合应用
+%###############################################################################
+
+\part{综合应用}
+
+\section{切线放缩与极值点偏移的联动}
+
+切线放缩和极值点偏移是导数压轴题的"两大核心武器"，二者经常在同一道题中联动使用。
+
+\subsection{切线放缩为极值点偏移"铺路"}
+
+在极值点偏移问题中，有时需要先证明某个中间不等式，此时切线放缩上场：
+
+\textbf{典型场景}：
+\begin{itemize}
+  \item 证明 $f(x_1) = f(x_2) = m$ 中 $m$ 的取值范围时，用切线放缩找界
+  \item 证明"存在两个零点"的条件时，用切线放缩估计函数值的下界
+  \item 拐点偏移中，先用切线放缩处理 $f(x_1)+f(x_2)$ 的估计
+\end{itemize}
+
+\subsection{对数均值不等式——两部分的桥梁}
+
+对数均值不等式 $\sqrt{ab} < \frac{a-b}{\ln a - \ln b} < \frac{a+b}{2}$ 既是：
+\begin{itemize}
+  \item \textbf{切线放缩}的精密形式（$\ln x$ 的紧放缩）
+  \item \textbf{极值点偏移}的快速证法（凑出 $\frac{x_2-x_1}{\ln x_2-\ln x_1}$）
+\end{itemize}
+它是连接两个主题的"桥梁不等式"。
+
+\subsection{综合解题框架}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.5cm,
+  box/.style={
+    rectangle,
+    draw=mainblue!70,
+    fill=mainblue!5,
+    rounded corners,
+    minimum width=3cm,
+    minimum height=0.8cm,
+    align=center,
+    font=\small\kaishu
+  },
+  decision/.style={
+    diamond,
+    draw=examplered!70,
+    fill=examplered!5,
+    minimum width=2.5cm,
+    minimum height=1cm,
+    align=center,
+    font=\small\kaishu
+  },
+  arrow/.style={->, >=Stealth, thick, mainblue!60}
+]
+  % 根节点
+  \node[box, minimum width=2cm, fill=mainblue!15, font=\small\heiti] (root) {题目};
+
+  % 第一层
+  \node[box, below left=1.2cm and -0.5cm of root] (left1) {双变量 +\\$f(x_1)=f(x_2)$};
+  \node[box, below=1.2cm of root] (mid1) {恒成立求参数};
+  \node[box, below right=1.2cm and -0.5cm of root] (right1) {不等式证明};
+
+  \draw[arrow] (root) -- (left1);
+  \draw[arrow] (root) -- (mid1);
+  \draw[arrow] (root) -- (right1);
+
+  % 第二层
+  \node[box, fill=examplered!5, below=0.8cm of left1] (left2) {极值点偏移};
+  \node[box, fill=remarkorange!5, below=0.8cm of mid1] (mid2) {切线放缩探路\\+ 分类讨论};
+  \node[box, fill=theoremgreen!5, below=0.8cm of right1] (right2) {放缩法};
+
+  \draw[arrow] (left1) -- (left2);
+  \draw[arrow] (mid1) -- (mid2);
+  \draw[arrow] (right1) -- (right2);
+
+  % 第三层——六大方法
+  \node[box, fill=proofpurple!5, below=0.5cm of left2, minimum width=8cm] (methods)
+    {ALG $\to$ 对称化构造 $\to$ 比值/差值代换 $\to$ 同构 $\to$ 标准方法};
+
+  \draw[arrow] (left2) -- (methods);
+
+  % 综合
+  \node[box, fill=exploreteal!10, draw=exploreteal!70, below=1cm of methods,
+    minimum width=10cm, font=\small\heiti] (combined)
+    {综合：放缩探路 → 极值点偏移证明 → 放缩包装答案};
+
+  \draw[arrow, exploreteal!70] (methods) -- (combined);
+  \draw[arrow, exploreteal!70] (mid2) |- (combined);
+  \draw[arrow, exploreteal!70] (right2) |- (combined);
+
+\end{tikzpicture}
+\caption{导数压轴题综合解题框架}
+\label{fig:framework}
+\end{figure}
+
+%###############################################################################
+
+\section{备考策略与答题规范}
+
+\subsection{考场选择策略}
+
+\begin{table}[htbp]
+\centering
+\caption{考场方法选择指南}
+\begin{tabular}{@{}p{3cm}p{5cm}p{4cm}@{}}
+\toprule
+\textbf{情况} & \textbf{推荐方法} & \textbf{理由} \\
+\midrule
+能凑出 ALG 形式      & \textbf{首选 ALG 不等式} & 三步秒杀，需花三行先证明 \\
+标准极值点偏移（和型）& \textbf{对称化构造} & 标准解法，不易失分 \\
+含 $\ln x$ 的函数     & \textbf{比值代换} & 计算简洁 \\
+含 $\e^x$ 的函数      & \textbf{差值代换} & 利用指数运算 \\
+指对混合复杂式       & \textbf{同构} → 化简 → 套标准方法 & 化繁为简 \\
+选择/填空题          & \textbf{ALG 不等式直接套用} & 无需证明过程 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{答题规范（大题的书写要点）}
+
+\begin{enumerate}[leftmargin=*,itemsep=4pt]
+  \item \textbf{对称化构造法}需完整写出：
+    \begin{enumerate}
+      \item 分析 $f(x)$ 单调性
+      \item 设 $x_1 < x_0 < x_2$
+      \item 构造 $F(x) = f(x) - f(2x_0-x)$
+      \item 求导证 $F(x)$ 单调
+      \item $F(x_0)=0 \to F(x_1) < 0$
+      \item 利用 $f(x)$ 单调脱 $f \to$ 结论
+    \end{enumerate}
+  \item \textbf{切线放缩}需先证明：
+    \begin{quote}
+    "令 $g(x) = \e^x - x - 1$，$g'(x) = \e^x - 1$，故 $g(x) \ge g(0) = 0$，即 $\e^x \ge x+1$"
+    \end{quote}
+    不能直接写"由常见放缩知"。
+  \item \textbf{对数均值不等式}需先证明（设 $t = a/b > 1$，构造函数求导）
+  \item \textbf{泰勒展开}不能出现在答题过程中，仅用于草稿探路。
+\end{enumerate}
+
+\subsection{常见易错点}
+
+\begin{table}[htbp]
+\centering
+\caption{常见易错点汇总}
+\begin{tabular}{@{}p{4.5cm}p{7cm}@{}}
+\toprule
+\textbf{易错点} & \textbf{正确做法} \\
+\midrule
+未明确 $x_1, x_2$ 的范围（谁左谁右） & 必须写"不妨设 $x_1 < x_0 < x_2$" \\
+构造函数后未验证 $F(x_0)=0$ & 这是检验构造正确的关键步骤 \\
+最后一步忘记利用 $f(x)$ 单调性 & "脱 $f$" 必须依赖单调性 \\
+多个放缩取等条件不同 & 检查取等一致性！ \\
+放缩方向搞反 & 画图确认凹凸性 \\
+ALG 不等式忘记 $a,b>0$ 的条件 & 必须验证 $x_1, x_2 > 0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{考场时间分配建议}
+
+\begin{table}[htbp]
+\centering
+\caption{时间分配建议}
+\begin{tabular}{@{}p{3.8cm}p{1.8cm}p{6.5cm}@{}}
+\toprule
+\textbf{题型} & \textbf{时间} & \textbf{策略} \\
+\midrule
+极值点偏移（标准型）& 8--12 min & 对称化构造，稳扎稳打 \\
+极值点偏移（可用 ALG）& 5--8 min & 先证 ALG，再秒杀 \\
+切线放缩（单切线）& 5--8 min & 找对切点，一次到位 \\
+综合压轴题 & 12--15 min & 放缩探路 $\to$ 分步证明 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+%###############################################################################
+%  附录
+%###############################################################################
+
+\part*{附录：常用不等式速查表}
+\addcontentsline{toc}{part}{附录：常用不等式速查表}
+
+\section*{A. 指数不等式}
+
+\[
+\begin{aligned}
+\e^x &\ge x + 1 && (x=0) \\
+\e^x &\ge \e x && (x=1) \\
+\e^{x-1} &\ge x && (x=1) \\
+\e^x &\ge 1 + x + \frac{x^2}{2} && (x \ge 0) \\
+\e^x &> 0 && (\forall x \in \R)
+\end{aligned}
+\]
+
+\section*{B. 对数不等式}
+
+\[
+\begin{aligned}
+\ln x &\le x - 1 && (x=1) \\
+\ln x &\le \frac{x}{\e} && (x=\e) \\
+\ln(x+1) &\le x && (x=0) \\
+\ln x &\ge 1 - \frac{1}{x} && (x=1) \\
+\frac{2(x-1)}{x+1} &\le \ln x \le \frac{x^2-1}{2x} && (x \ge 1) \\
+\ln x &\le \frac{4(\sqrt{x}-1)}{\sqrt{x}+1} && (x \ge 1)
+\end{aligned}
+\]
+
+\section*{C. 三角不等式}
+
+\[
+\begin{aligned}
+\sin x &< x < \tan x && \left(0 < x < \frac{\pi}{2}\right) \\
+\sin x &\ge x - \frac{x^3}{6} && (x \ge 0) \\
+\cos x &\ge 1 - \frac{x^2}{2} \\
+\lvert\sin x\rvert &\le 1, \quad \lvert\cos x\rvert \le 1
+\end{aligned}
+\]
+
+\section*{D. 对数均值不等式（ALG）}
+
+\[
+\boxed{\sqrt{ab} < \frac{a-b}{\ln a - \ln b} < \frac{a+b}{2}} \quad (a, b > 0, a \neq b)
+\]
+
+\section*{E. 指对同构核心形式}
+
+\[
+\begin{aligned}
+x \e^x &= \e^{x+\ln x} \\
+\frac{\e^x}{x} &= \e^{x-\ln x} \\
+\frac{x}{\e^x} &= \e^{\ln x - x} \\
+x + \ln x &= \ln(x \e^x) \\
+x - \ln x &= \ln\frac{\e^x}{x}
+\end{aligned}
+\]
+
+\section*{F. 极值点偏移必记结论}
+
+\[
+\begin{aligned}
+f(x) = x \e^{-x} &\quad x_0=1 \quad \Rightarrow \quad x_1+x_2 > 2 \\
+f(x) = \frac{\ln x}{x} &\quad x_0=\e \quad \Rightarrow \quad x_1+x_2 > 2\e \\
+f(x) = x - \ln x &\quad x_0=1 \quad \Rightarrow \quad x_1+x_2 > 2 \;\;(\text{ALG秒杀}) \\
+f(x) = x \ln x &\quad x_0=\frac{1}{\e} \quad \Rightarrow \quad x_1x_2 < 1
+\end{aligned}
+\]
+
+\vspace{1cm}
+
+\begin{flushright}
+\begin{minipage}{10cm}
+\centering
+\color{mainblue}
+\rule{4cm}{0.5pt}\\[4pt]
+{\large \kaishu 写在最后}\\[4pt]
+极值点偏移与切线放缩是高中数学导数部分的"巅峰内容"，掌握它们不仅是为了高考压轴题，更是为了理解微积分中"局部线性近似"与"函数对称性"这两大核心思想。方法虽多，本质归一——\\[4pt]
+{\heiti \large 消元减变量，对称化构造，切线化超越。}\\[8pt]
+祝各位同学金榜题名！\quad \faGraduationCap
+\end{minipage}
+\end{flushright}
+
+\end{document}

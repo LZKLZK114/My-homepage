@@ -1,0 +1,972 @@
+% !TEX program = xelatex
+% Zermelo-Fraenkel 集合论讲义
+% 面向初学者的公理集合论入门讲义
+
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 数学与符号包 ====================
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}           % \mathscr 字体
+
+% ==================== 版面与样式 ====================
+\usepackage[a4paper,margin=2.5cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[skins]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage[x11names]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage{etoolbox}
+
+% ==================== 颜色定义 ====================
+\definecolor{axiomcolor}{RGB}{25,118,210}
+\definecolor{theoremcolor}{RGB}{56,142,60}
+\definecolor{examplecolor}{RGB}{211,47,47}
+\definecolor{note color}{RGB}{255,143,0}
+\definecolor{proofcolor}{RGB}{94,53,177}
+\definecolor{remarkcolor}{RGB}{0,131,143}
+\definecolor{backgroundcolor}{RGB}{248,249,250}
+\definecolor{boxbg}{RGB}{245,245,252}
+
+% ==================== 定理环境 ====================
+\newtheoremstyle{mystyle}%
+  {6pt}% 上方间距
+  {6pt}% 下方间距
+  {\itshape}% 正文字体
+  {0pt}% 缩进
+  {\bfseries\color{theoremcolor}}% 标题字体
+  {.}% 标题后标点
+  {5pt}% 标题后间距
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}% 标题格式
+
+\theoremstyle{mystyle}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem*{exploration}{探索}
+
+% ==================== tcolorbox 盒子 ====================
+\newtcolorbox{axiombox}[1][]{
+  colback=axiomcolor!5,
+  colframe=axiomcolor!60,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={#1},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=axiomcolor!10,colframe=axiomcolor!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{importantbox}{
+  colback=red!5,
+  colframe=red!60,
+  coltext=black,
+  coltitle=red!80!black,
+  fonttitle=\bfseries,
+  title={! 重要},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=red!10,colframe=red!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{explorebox}{
+  colback=remarkcolor!5,
+  colframe=remarkcolor!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={🔍 启发性探索},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=remarkcolor!10,colframe=remarkcolor!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{historybox}{
+  colback=orange!5,
+  colframe=orange!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={📜 历史注记},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=orange!10,colframe=orange!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+% ==================== 页眉页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray!70}Zermelo-Fraenkel 集合论讲义}
+\fancyhead[R]{\small\color{gray!70}\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==================== 标题格式 ====================
+\titleformat{\section}[hang]
+  {\LARGE\bfseries\color{axiomcolor}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}[hang]
+  {\Large\bfseries\color{axiomcolor!80}}
+  {\thesubsection}{1em}{}
+
+% ==================== 自定义命令 ====================
+\newcommand{\ZFC}{\textsf{ZFC}}
+\newcommand{\ZF}{\textsf{ZF}}
+\newcommand{\defeq}{\overset{\mathrm{def}}{=}}
+\newcommand{\powerset}{\mathscr{P}}
+\newcommand{\bigunion}{\bigcup}
+\newcommand{\relphantom}[1]{\phantom{{}#1{}}}
+
+% ==================== 文档信息 ====================
+\title{
+  \vspace{3cm}
+  {\Huge\bfseries Zermelo-Fraenkel 集合论}\\[0.5cm]
+  {\Large 公理集合论入门讲义}\\[1cm]
+  {\normalsize 面向初学者的现代集合论基础}
+  \vspace{2cm}
+}
+\author{}
+\date{\today}
+\newcommand{\subtitle}{从朴素集合论到 \ZFC{} 公理体系}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\vfill
+\begin{center}
+  \itshape\large
+  ``没有人能将我们从 Cantor 所创造的乐园中驱逐出去。''\\[0.3cm]
+  \rmfamily --- David Hilbert
+\end{center}
+
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+% ============================================================
+%                        第一部分：形式语言
+% ============================================================
+
+\section{集合论的形式语言}
+
+在开始学习公理集合论之前，我们必须先确立讨论的基础——我们使用的语言本身。
+
+\begin{importantbox}
+  数学中一切严格的定义都建立在无歧义的语言之上。集合论作为数学的基础，其语言必须做到绝对的精确。
+\end{importantbox}
+
+在本文中，我们约定小写字母 $a,b,x,y,\dots$ 与大写字母 $A,B,X,Y,\dots$ 均表示\textbf{集合}。符号 $\in$ 读作"属于"，符号 $=$ 读作"等于"，其语义与直观理解一致。除此之外的一切概念，都将在这些原始符号的基础上逐步构造出来。
+
+\subsection{合式公式 (Well-Formed Formula)}
+
+\textbf{合式公式}（简称 WFF）是集合论语言中"合法语句"的精确刻画。以下规则以递归方式定义了所有合式公式：
+
+\begin{tcolorbox}[colback=boxbg,colframe=axiomcolor!40,coltext=black,coltitle=black,title=\textbf{合式公式的递归定义},fonttitle=\bfseries]
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+  \item \textbf{原子公式}：$a \in b$ 和 $a = b$ 都是合式公式。
+  \item \textbf{逻辑联结词}：若 $\Phi$ 和 $\Psi$ 是合式公式，则以下表达式均为合式公式：
+  \begin{align*}
+    (\Phi \land \Psi), \quad
+    (\Phi \lor \Psi), \quad
+    (\Phi \implies \Psi), \quad
+    (\Phi \iff \Psi), \quad
+    (\neg \Phi), \quad
+    (\neg \Psi)
+  \end{align*}
+  \item \textbf{量词}：若 $\Phi(x)$ 是关于变元 $x$ 的合式公式，则
+  \begin{align*}
+    \forall x(\Phi(x)) \quad\text{和}\quad \exists x(\Phi(x))
+  \end{align*}
+  都是合式公式。
+  \item \textbf{封闭性}：除以上规则生成的表达式外，其他逻辑表达式均不是合式公式。
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{remark}
+  递归定义的精妙之处在于：它仅用两条基本关系（$\in$ 和 $=$）与基础的逻辑符号，就构建起了整个集合论的语言大厦。这也是现代数学的缩影——用最少的原始概念，定义出最丰富的结构。
+\end{remark}
+
+\subsection{集合论条件}
+
+有了合式公式的概念，我们便可以定义什么样的表达式可以用来构造集合：
+
+\begin{definition}[集合论条件]
+  定义集合的表达式 $S \defeq \{x \in T : C(x)\}$ 中，$C(x)$ 必须同时满足：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $C(x)$ 是合式公式；
+    \item $C(x)$ 中不含有 $\forall x$、$\exists x$ 以及 $S$ 本身（即禁止自指）。
+  \end{enumerate}
+  此时称 $C(x)$ 为\textbf{集合论条件}。
+\end{definition}
+
+\begin{importantbox}
+  \textbf{只有集合论条件才可以用于定义一个集合。} 这一限制是我们为规避罗素悖论（Russell's Paradox）而设立的安全机制。
+\end{importantbox}
+
+\begin{explorebox}
+  \textbf{为什么禁止自指？}\par
+  罗素悖论（1901年）的经典形式如下：考虑"不以自身为元素的集合"的全体——
+  \[
+    R = \{x : x \notin x\}
+  \]
+  若 $R \in R$，则根据定义 $R \notin R$，矛盾；
+  若 $R \notin R$，则 $R$ 满足条件 $x \notin x$，从而 $R \in R$，同样矛盾。
+
+  这个悖论动摇了 Frege 的《算术基本法则》，也促使数学家们认识到：\textbf{不是任何性质都可以用来定义集合。} Zermelo 于 1908 年提出的公理化方案——即我们今天学习的 \ZF{} 体系——正是为了从根本上解决这一问题。
+\end{explorebox}
+
+% ============================================================
+%                   第二部分：ZF 公理体系
+% ============================================================
+
+\section{Zermelo-Fraenkel 集合论公理体系}
+
+\ZF{} 集合论体系是一种公理化的集合论——它以若干条不言自明的公理为起点，推导出集合论的全部定理。这些公理并非随意选取，而是经过数学家们数十年的反复推敲，最终凝结为九条核心公理。
+
+下表概览了 ZF 体系中的所有公理（加上选择公理 AC 后称为 \ZFC{}）：
+
+\begin{tcolorbox}[colback=boxbg,colframe=axiomcolor!40,coltext=black,coltitle=black,title=\textbf{\ZFC{} 九大公理一览},fonttitle=\bfseries]
+\begin{center}
+\begin{tabular}{c|c}
+  \toprule
+  \textbf{公理名称} & \textbf{核心意义} \\
+  \midrule
+  外延公理 (Extensionality)  & 集合由元素唯一确定；集合的无序性 \\
+  分离公理 (Separation)     & 从已有集合中筛出子集；规避悖论 \\
+  配对公理 (Pairing)        & 无序对与有序对的概念基础 \\
+  并集公理 (Union)          & 并集运算的合法性 \\
+  幂集公理 (Power Set)      & 幂集运算的合法性 \\
+  正则公理 (Regularity)     & 禁止 $x \in x$；简化序数论证 \\
+  替换公理 (Replacement)    & 用映射构造大序数 \\
+  无穷公理 (Infinity)       & 自然数与可数无穷的存在 \\
+  选择公理 (Choice)         & 任意选取的可能性；独立于 \ZF \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{tcolorbox}
+
+% ------------------------------------------------------------
+\subsection{外延公理 (Axiom of Extensionality)}
+
+\begin{axiombox}[外延公理]
+  \[
+    \forall X\; \forall Y\; \bigl( \forall x (x \in X \iff x \in Y) \implies X = Y \bigr)
+  \]
+\end{axiombox}
+
+这条公理告诉我们：\textbf{两个集合相等，当且仅当它们拥有完全相同的元素。}
+
+\begin{remark}
+  注意公式中只使用了 $\implies$ 而非 $\iff$，这是因为反方向的推理
+  \[
+    X = Y \implies \forall x (x \in X \iff x \in Y)
+  \]
+  已经包含在一阶逻辑的等号公理之中。\ZF{} 体系遵循"奥卡姆剃刀"原则：\textbf{如非必要，勿增实体。}
+\end{remark}
+
+\begin{corollary}
+  集合完全由其元素决定，且\textbf{集合是无序的}：$\{a,b\} = \{b,a\}$；同时重复元素无意义：$\{a,a\} = \{a\}$。
+\end{corollary}
+
+% ------------------------------------------------------------
+\subsection{分离公理模式 (Axiom Schema of Separation)}
+
+\begin{axiombox}[分离公理模式]
+  \[
+    \forall Y\; \exists X\; \forall x\; \bigl( x \in X \iff (x \in Y \land \Phi(x)) \bigr)
+  \]
+  其中 $\Phi(x)$ 是任意合法的集合论条件。
+\end{axiombox}
+
+分离公理的含义是：\textbf{给定一个已有的集合 $Y$ 和一个性质 $\Phi$，所有 $Y$ 中满足 $\Phi$ 的元素构成一个新的集合 $X$。}
+
+我们记作 $X = \{x \in Y : \Phi(x)\}$，并称 $X$ 是 $Y$ 的\textbf{子集}（记作 $X \subseteq Y$）。
+
+\begin{importantbox}
+  \textbf{分离公理是一族公理}——因为 $\Phi(x)$ 可以取无限多种不同的合式公式，所以这实际上是一个"公理模式"（axiom schema），而非单独一条公理。
+
+  \textbf{这也是 \ZF{} 中唯一能用集合论条件定义集合的公理。} 这意味着每次定义新集合，都必须有一个已存在的"包容集"(superset)。这一机制巧妙地绕开了罗素悖论。
+\end{importantbox}
+
+\begin{theorem}[万有集不存在]
+  \label{thm:no-universal-set}
+  不存在一个包含一切集合的集合（即"万有集"不存在）。
+\end{theorem}
+
+\begin{proof}
+  假设存在万有集 $R$，定义
+  \[
+    S = \{x \in R : x \notin x\}
+  \]
+  这一定义符合分离公理，其中 $R$ 作为包容集。现在判断命题 $S \in S$ 的真假：
+
+  \medskip\noindent
+  \textbf{情形一：}$S \in S$ 为真。\\
+  则 $S \in R \land S \notin S$，与假设 $S \in S$ 矛盾。
+
+  \medskip\noindent
+  \textbf{情形二：}$S \in S$ 为假，即 $S \notin S$。\\
+  若同时有 $S \in R$，则 $S \in R \land S \notin S \implies S \in S$，矛盾。\\
+  故必须有 $S \notin R$。
+
+  \medskip\noindent
+  综上，对于任意集合 $R$，总能构造出其"不包含"的集合 $S$。因此不存在包含一切集合的集合。
+\end{proof}
+
+\begin{explorebox}
+  \textbf{罗素悖论的"驯服"}\par
+  对比朴素集合论中的罗素悖论：
+  \[
+    R = \{x : x \notin x\} \quad \text{（朴素定义，导致矛盾）}
+  \]
+  与 \ZF{} 中的分离定义：
+  \[
+    S = \{x \in R : x \notin x\} \quad \text{（分离定义，推出 $S \notin R$，无矛盾）}
+  \]
+  分离公理的妙处在于：\textbf{它不给悖论任何可乘之机，而是将悖论转化为有意义的否定性结论}（"原包容集中不存在这样的元素"）。这是公理化方法的一次辉煌胜利。
+\end{explorebox}
+
+% ------------------------------------------------------------
+\subsection{配对公理 (Axiom of Pairing)}
+
+\begin{axiombox}[配对公理]
+  \[
+    \forall X\; \forall Y\; \exists Z\; \forall u\; \bigl( u \in Z \iff (u = X \lor u = Y) \bigr)
+  \]
+\end{axiombox}
+
+配对公理提供了一种扩大集合的方法：对任意两个集合 $X$ 和 $Y$，存在一个集合 $Z$ 恰好以 $X$ 和 $Y$ 为其元素。我们记作 $Z = \{X, Y\}$，这是一个\textbf{无序对}。
+
+\begin{remark}
+  \textbf{配对公理的本质是"组合"}：它允许我们将两个现有的集合打包成一个新集合。如果没有这条公理，我们就无法从单个集合出发构造出包含多个元素的集合。
+\end{remark}
+
+% ------------------------------------------------------------
+\subsection{并集公理 (Axiom of Union)}
+
+\begin{axiombox}[并集公理]
+  \[
+    \forall I\; \exists A\; \forall x\; \Bigl( x \in A \iff \exists i \in I \; (x \in i) \Bigr)
+  \]
+  记 $A = \bigcup I$。
+\end{axiombox}
+
+对任何集合 $I$（包括集合的集合，称为\textbf{集族}），都存在一个集合 $A$，使得 $A$ 中的元素恰为 $I$ 中所有集合的全部元素。
+
+\begin{remark}
+  $\bigcup I$ 与 $I$ 的区别，直观地说，就是把 $I$ 中的"一层大括号去掉"。如果需要完全展平多层嵌套，则需多次迭代并集运算。
+\end{remark}
+
+\subsubsection*{由并集公理导出的概念}
+
+\begin{proposition}[子集性质]
+  \[
+    X \in M \implies X \subseteq \bigcup M
+  \]
+\end{proposition}
+
+\begin{definition}[并集运算]
+  \begin{align*}
+    A \cup B &\defeq \bigcup \{A, B\} \\
+    \text{可以验证交换律、结合律：}\quad
+    A \cup B &= B \cup A,\quad
+    (A \cup B) \cup C = A \cup (B \cup C)
+  \end{align*}
+  （这些性质由外延公理保证——集合的无序性直接蕴含了交换律。）
+\end{definition}
+
+\begin{definition}[交集]
+  对集合族 $I$，任取 $i_0 \in I$，定义
+  \[
+    \bigcap I \defeq \{x \in i_0 : \forall i(i \in I \implies x \in i)\}
+  \]
+  这里的 $i_0$ 完全是为满足分离公理而选取的包容集，因此交集是良定义的。
+\end{definition}
+
+\begin{definition}[二元交]
+  \[
+    A \cap B \defeq \bigcap \{A, B\}
+  \]
+\end{definition}
+
+\begin{definition}[不交并]
+  若 $A \cap B = \varnothing$，则称 $A \cup B$ 为\textbf{不交并}，记作 $A \sqcup B$。
+
+  \begin{remark}
+    若未明确声明 $A \cap B = \varnothing$，$A \sqcup B$ 的含义为
+    \[
+      A \times \{0\} \cup B \times \{1\}
+    \]
+    即强制区分来自 $A$ 和 $B$ 的元素。笛卡尔积的严格定义见 \S\ref{sec:cartesian-product}。
+  \end{remark}
+\end{definition}
+
+\begin{definition}[差集与补集]
+  \begin{align*}
+    \text{差集：}\quad A - B = A \setminus B &\defeq \{x \in A : x \notin B\} \quad\text{（符合分离公理）}\\[4pt]
+    \text{补集：}\quad A^{c} &\defeq U \setminus A \quad\text{（其中 $U$ 为全集）}
+  \end{align*}
+\end{definition}
+
+\begin{definition}[对称差]
+  \begin{align*}
+    A \oplus B = A \mathbin{\Delta} B &\defeq (A - B) \cup (B - A) \\
+    &= (A \cup B) - (A \cap B)
+  \end{align*}
+  对称差恰好对应于命题逻辑中的异或（XOR）运算。画 Venn 图可以直观验证这一点。
+\end{definition}
+
+\begin{remark}
+  至此，朴素集合论中大部分常用概念都已在公理化框架下得到严格导出。De Morgan 律和分配律等的证明也不困难，留给读者作为练习。
+\end{remark}
+
+% ============================================================
+%                     第三部分：关系
+% ============================================================
+
+\section{关系}
+
+直观地说，\textbf{关系}只对满足特定条件的两个元素成立。更数学化的表述是：\textbf{关系是笛卡尔积的一个子集}。在严格定义"关系"之前，我们需要先建立"有序对"和"笛卡尔积"这两个概念。
+
+% ------------------------------------------------------------
+\subsection{有序对 (Ordered Pair)}
+
+\begin{definition}[有序对]
+  集合 $\bigl\{\{x\}, \{x, y\}\bigr\}$ 称为\textbf{有序对}，记作 $(x, y)$。
+\end{definition}
+
+这个精巧的定义由波兰数学家 Kazimierz Kuratowski 于 1921 年提出。它仅用无序的集合就编码了"顺序"的概念：
+
+\begin{proposition}
+  $(x, y) = (u, v) \iff x = u \land y = v$。特别地，当 $x \neq y$ 时，$(x, y) \neq (y, x)$。
+\end{proposition}
+
+\begin{proof}[证明概要]
+  利用外延公理展开 $\bigl\{\{x\}, \{x, y\}\bigr\} = \bigl\{\{u\}, \{u, v\}\bigr\}$，分情形讨论即可。
+\end{proof}
+
+\begin{explorebox}
+  \textbf{Kuratowski 编码的智慧}\par
+  为什么需要如此"绕弯"的定义？关键在：我们目前只有无序集合这一种"原材料"。Kuratowski 的天才之处在于利用集合的层级结构来编码顺序信息：
+  \begin{itemize}
+    \item $\{x\}$（单元素集）标记"第一个元素"
+    \item $\{x, y\}$（双元素集）标记"两个元素都出现"
+  \end{itemize}
+  这一构造是\textbf{用无序结构编码有序信息}的经典范例，也是集合论中"一切皆集合"哲学的有力证明。
+\end{explorebox}
+
+% ------------------------------------------------------------
+\subsection{幂集公理 (Axiom of Power Set)}
+\label{sec:power-set}
+
+\begin{axiombox}[幂集公理]
+  \[
+    \forall X\; \exists Y\; \forall Z\; \bigl( Z \subseteq X \iff Z \in Y \bigr)
+  \]
+  集合 $Y$ 称为 $X$ 的\textbf{幂集}，记作 $Y = \powerset(X) = 2^{X}$。
+\end{axiombox}
+
+\begin{remark}
+  \textbf{幂集公理是构造"更大"集合的关键工具。} 从一个有限集合出发，反复取幂集可以构造出任意大的有限集合。记法 $2^{X}$ 暗示：若 $|X| = n$，则 $|2^{X}| = 2^{n}$。
+\end{remark}
+
+\begin{explorebox}
+  \textbf{为什么需要幂集公理？}\par
+  假设我们想定义 $X$ 的所有子集的集合——我们可以用分离公理吗？不行！因为分离公理需要一个已知的包容集，而当时我们还不知道哪个集合包含了 $X$ 的所有子集。幂集公理正是为了填补这个空白：它\textbf{直接断言}这个包容集的存在。
+
+  这也揭示出公理化方法的一条原则：每当我们需要构造一个"更大的"或"类型不同的"集合时，往往需要引入一条新的公理来保证其存在。
+\end{explorebox}
+
+% ------------------------------------------------------------
+\subsection{笛卡尔积 (Cartesian Product)}
+\label{sec:cartesian-product}
+
+\begin{definition}[笛卡尔积]
+  设 $X, Y$ 是集合，则
+  \[
+    X \times Y \defeq \bigl\{ (x, y) \in \powerset\bigl(\powerset(X \cup Y)\bigr) : x \in X,\; y \in Y \bigr\}
+  \]
+  称为 $X$ 与 $Y$ 的\textbf{笛卡尔积}。
+\end{definition}
+
+\begin{remark}
+  此处以 $\powerset(\powerset(X \cup Y))$ 为包容集的原因：$(x, y) = \{\{x\}, \{x, y\}\}$ 的每个元素都是 $X \cup Y$ 的子集，故 $(x, y)$ 本身是 $\powerset(X \cup Y)$ 的子集，进而是 $\powerset(\powerset(X \cup Y))$ 的元素。这个包容集恰好足够大，因而满足分离公理的要求。
+\end{remark}
+
+% ------------------------------------------------------------
+\subsection{关系的严格定义}
+
+\begin{definition}[关系]
+  恰以有序对构成的集合叫做\textbf{关系}。若 $R \subseteq X \times Y$，则称 $R$ 是集合 $X$ 与 $Y$ 之间的一个关系。
+
+  若 $(x, y) \in R$，可记作 $x R y$。
+\end{definition}
+
+\begin{example}
+  $=, <, >, \leq, \subseteq$ 都是常见的关系。例如，实数上的小于关系是一个 $\mathbb{R} \times \mathbb{R}$ 的子集：
+  \[
+    < \; = \{(x, y) \in \mathbb{R} \times \mathbb{R} : x \text{ 小于 } y\}
+  \]
+\end{example}
+
+\subsubsection*{关系的常见性质}
+
+设 $R$ 是集合 $X$ 上的关系（即 $R \subseteq X \times X$）：
+
+\begin{tcolorbox}[colback=boxbg,colframe=theoremcolor!40,coltext=black,coltitle=black,title=\textbf{关系的四种基本性质}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{自反性 (Reflexivity)}：$\forall x \in X \; (x R x)$ \quad 例：$=$，$\leq$
+  \item \textbf{对称性 (Symmetry)}：$\forall x, y \in X \; (x R y \iff y R x)$ \quad 例：$=$，平行关系
+  \item \textbf{反对称性 (Antisymmetry)}：$\forall x, y \in X \; (x R y \land y R x \implies x = y)$ \quad 例：$\leq$，$\subseteq$
+  \item \textbf{传递性 (Transitivity)}：$\forall x, y, z \in X \; (x R y \land y R z \implies x R z)$ \quad 例：$<$，$\leq$
+\end{itemize}
+\end{tcolorbox}
+
+% ------------------------------------------------------------
+\subsection{等价关系与划分}
+
+\begin{definition}[等价关系]
+  在集合 $X$ 上同时满足\textbf{自反性}、\textbf{对称性}和\textbf{传递性}的关系，称为\textbf{等价关系}，常记作 $\sim$。
+\end{definition}
+
+\begin{definition}[等价类]
+  一切与 $x$ 等价的元素的集合记作
+  \[
+    [x] = \{y \in X : x \sim y\}
+  \]
+  称为 $x$ 的\textbf{等价类}，$x$ 称为该等价类的一个\textbf{代表元}。
+\end{definition}
+
+\begin{example}
+  整数集 $\mathbb{Z}$ 上的模 $n$ 同余关系：
+  \[
+    a \equiv b \pmod n \iff n \mid (a - b)
+  \]
+  是一个等价关系。其等价类恰好是模 $n$ 的剩余类 $\overline{0}, \overline{1}, \dots, \overline{n-1}$。
+\end{example}
+
+\begin{theorem}[等价类构成划分]
+  \label{thm:partition}
+  设 $\sim$ 是 $X$ 上的等价关系，则所有等价类的集合 $M = \{[x] : x \in X\}$ 构成 $X$ 的一个\textbf{划分}：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $\bigcup M = X$（覆盖性）
+    \item $\forall A, B \in M \; (A \neq B \iff A \cap B = \varnothing)$（互斥性）
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{覆盖性}：
+    \begin{align*}
+      \forall x \in \bigcup M &\implies \exists [a] \in M \; (x \in [a]) \implies x \in X \\[4pt]
+      \forall x \in X &\xRightarrow{\text{自反性}} x \in [x] \in M \implies x \in \bigcup M
+    \end{align*}
+    故 $\bigcup M = X$。
+
+    \item \textbf{互斥性}：设 $A = [a], B = [b]$。若 $A \cap B \neq \varnothing$，则存在 $c \in A \cap B$，即 $a \sim c$ 且 $b \sim c$。由对称性与传递性知 $a \sim b$，进而 $[a] = [b]$。故 $A \neq B \iff A \cap B = \varnothing$。
+  \end{enumerate}
+\end{proof}
+
+\begin{definition}[商集]
+  称等价类的集合 $M = \{[x] : x \in X\}$ 为 $X$ 模 $\sim$ 的\textbf{商集}，记作 $X/\!\sim$。
+\end{definition}
+
+\begin{explorebox}
+  \textbf{商集的思想深度}\par
+  商集 $X/\!\sim$ 的本质是\textbf{将等价元素"粘合"为同一个点}。这一操作在现代数学中无处不在：
+  \begin{itemize}
+    \item 拓扑学中的商空间（如将线段的端点粘合成圆周 $S^{1} \cong [0,1]/\!\sim$）
+    \item 代数中的商群、商环（本质上都是等价类的集合）
+    \item 概率论中随机变量的等价类 $L^{p}$ 空间
+  \end{itemize}
+  理解商集，就是理解了现代数学中一种最基本的构造手段。
+\end{explorebox}
+
+% ============================================================
+%                     第四部分：映射
+% ============================================================
+
+\section{映射}
+
+\subsection{映射的定义}
+
+利用关系的语言，我们可以严格定义映射的概念：
+
+\begin{definition}[映射]
+  集合 $X$ 与 $Y$ 之间的一个关系 $R$ 若满足
+  \[
+    \forall x \in X,\; \exists!\, y \in Y \; (x R y)
+  \]
+  则称为从 $X$ 到 $Y$ 的一个\textbf{映射}（或\textbf{函数}）。$X$ 称为\textbf{定义域}，$Y$ 称为\textbf{陪域}。
+
+  记作 $y = f(x)$ 或 $x \mapsto y$。全体 $f(x)$ 构成的集合称为\textbf{值域}，它是陪域的子集。
+\end{definition}
+
+\begin{remark}
+  映射本身也可以构成集合。从 $X$ 到 $Y$ 的所有映射构成的集合记作 $Y^{X}$。注意 $Y^{X} \subseteq \powerset(X \times Y)$——一个映射作为关系是 $X \times Y$ 的子集，因此是 $\powerset(X \times Y)$ 中的元素。记法 $Y^{X}$ 暗示了映射的"个数"：若 $|X|=m, |Y|=n$，则 $|Y^{X}| = n^{m}$。
+\end{remark}
+
+\begin{definition}[自然映射]
+  在集合的划分中，将每个元素映到其所在等价类的映射
+  \[
+    \pi: X \longrightarrow X/\!\sim, \quad \pi(x) = [x]
+  \]
+  称为\textbf{自然映射}（或投影映射）。
+\end{definition}
+
+\subsection{映射的核心概念}
+
+给定映射 $f: X \to Y$ 及 $B \subseteq X$，$C \subseteq Y$：
+
+\begin{tcolorbox}[colback=boxbg,colframe=theoremcolor!40,coltext=black,coltitle=black,title=\textbf{映射相关术语}]
+\begin{itemize}[leftmargin=*]
+  \item \textbf{像 (Image)}：$f(B) \defeq \{y \in Y : \exists x \in B,\; f(x) = y\}$
+  \item \textbf{值域 (Range)}：$\operatorname{im} f \defeq f(X)$
+  \item \textbf{原像 (Preimage)}：$f^{-1}(C) \defeq \{x \in X : f(x) \in C\}$
+  \item \textbf{限制 (Restriction)}：$f|_{B}$ 表示将定义域缩小到 $B$ 得到的新映射
+  \item \textbf{延拓 (Extension)}：若 $X' \supseteq X$ 且 $g|_{X} = f$，则 $g: X' \to Y$ 是 $f$ 的一个延拓
+\end{itemize}
+\end{tcolorbox}
+
+\subsection{三类基本映射}
+
+\begin{definition}[单射、满射、双射]
+  \begin{align*}
+    \text{\textbf{单射 (Injection)}：}&\quad \forall x_1, x_2 \in X\; \bigl(f(x_1) = f(x_2) \iff x_1 = x_2\bigr) \\[4pt]
+    \text{\textbf{满射 (Surjection)}：}&\quad \operatorname{im} f = Y \\[4pt]
+    \text{\textbf{双射 (Bijection)}：}&\quad \text{既单又满}
+  \end{align*}
+\end{definition}
+
+\begin{remark}
+  在范畴论的语言中，单射对应 monomorphism，满射对应 epimorphism，双射对应 isomorphism。这绝非巧合——集合范畴 $\mathbf{Set}$ 正是范畴论最基本的例子。
+\end{remark}
+
+\begin{theorem}[单射 $\iff$ 存在满射反向]
+  \label{thm:inj-surj}
+  设 $A \neq \varnothing$，则存在单射 $f: A \to B$ 当且仅当存在满射 $g: B \to A$。
+\end{theorem}
+
+\begin{proof}
+  \textbf{($\Rightarrow$) 单射推出满射}：取集合 $f(A) \subseteq B$，定义
+  \[
+    g(y) = \begin{cases}
+      x, & y \in f(A) \land f(x) = y,\\
+      a_{0}, & y \notin f(A),
+    \end{cases}
+  \]
+  其中 $a_{0} \in A$ 为任一固定元素。由于 $f$ 是单射，当 $y \in f(A)$ 时存在\textbf{唯一的} $x$ 满足 $f(x)=y$，所以 $g$ 是良定义的。对任意 $a \in A$，取 $y = f(a)$ 即有 $g(y) = a$，故 $g$ 为满射。
+
+  \medskip\noindent
+  \textbf{($\Leftarrow$) 满射推出单射}：设 $g: B \to A$ 为满射，则
+  \[
+    \forall x \in A,\; \exists\, g^{-1}(x) = \{y \in B : g(y) = x\} \neq \varnothing
+  \]
+  考虑集族 $\mathcal{G} = \{g^{-1}(x) : x \in A\}$。从 $\mathcal{G}$ 的每个元素中分别任取一个代表元 $y_{x}$，定义
+  \[
+    f(x) = y_{x}, \quad y_{x} \in g^{-1}(x)
+  \]
+  则 $f: A \to B$ 为单射（不同 $x$ 对应不相交的原像集，因此映射值互异）。
+\end{proof}
+
+\begin{importantbox}
+  \textbf{注意！} 上述证明的后半部分（$\Leftarrow$ 方向）中，"从集族的每个元素中任取一个代表元"这一步骤，在集族为无穷时并非平凡的论证。这恰恰引出了我们最后一个公理——选择公理。
+\end{importantbox}
+
+% ------------------------------------------------------------
+\subsection{选择公理 (Axiom of Choice)}
+\label{sec:choice}
+
+\begin{axiombox}[选择公理 (AC)]
+  \[
+    \forall X\; \Bigl( \varnothing \notin X \implies \exists f: X \to \bigcup X,\; \forall A \in X \; (f(A) \in A) \Bigr)
+  \]
+\end{axiombox}
+
+选择公理的直观含义非常朴素：从一个集族（其元素都是非空集合）中，我们可以"同时"从每个成员集合中各挑选一个元素。函数 $f$ 被称为\textbf{选择函数}——它为集族中的每个集合 $A$ 指定一个"代表元" $f(A) \in A$。
+
+\begin{historybox}
+  选择公理由 Zermelo 于 1904 年明确提出，用于证明良序定理（每个集合都可以被良序化）。它是 \ZFC{} 体系中最具争议的公理：
+  \begin{itemize}
+    \item \textbf{支持者}认为：选择公理"显然"成立——既然每个集合非空，当然可以从中选出一个元素。
+    \item \textbf{批评者}指出：在无限的情形下，没有任何构造性的规则能保证"同时完成无限次选择"。
+  \end{itemize}
+  G\"odel 于 1938 年证明：若 \ZF{} 一致，则 \ZFC{} 也一致（AC 不能被 \ZF{} 反证）。Cohen 于 1963 年证明：若 \ZF{} 一致，则 \ZF{} $\,+\,$ $\neg$AC 也一致（AC 也不能被 \ZF{} 证明）。这确立了\textbf{AC 独立于 \ZF{} 体系}的地位。
+\end{historybox}
+
+\begin{explorebox}
+  \textbf{选择公理的等价形式}\par
+  在 \ZF{} 框架下，以下命题均与 AC 等价：
+  \begin{itemize}
+    \item \textbf{Zorn 引理}：若非空偏序集中每条链都有上界，则该偏序集有极大元。
+    \item \textbf{良序定理}：每个集合都可以被良序化。
+    \item \textbf{Tychonoff 定理}：任意一族紧致拓扑空间的乘积仍是紧致的。
+    \item \textbf{每个向量空间都有基底}。
+  \end{itemize}
+  选择公理是"隐形的存在"——大多数数学家用它而不知，因为它以等价形式渗透进了分析的 Hahn-Banach 定理、代数的 Krull 定理、拓扑的 Tychonoff 定理等基础结果之中。
+\end{explorebox}
+
+\begin{remark}
+  在有限集族的情形、或可显式写出选择函数的情形下，我们\textbf{不需要}选择公理即可完成选取。AC 的力量恰恰体现在"无从构造"的无限制选取上。
+\end{remark}
+
+% ============================================================
+%                  第五部分：剩余公理
+% ============================================================
+
+\section{正则公理、替换公理与无穷公理}
+
+% ------------------------------------------------------------
+\subsection{正则公理 (Axiom of Regularity / Foundation)}
+
+\begin{axiombox}[正则公理]
+  \[
+    \forall X\; \Bigl( \varnothing \neq X \implies \exists y \in X \; (y \cap X = \varnothing) \Bigr)
+  \]
+\end{axiombox}
+
+正则公理断言：任何非空集合中存在一个元素，它与原集合的交为空。换言之，每个非空集合都有一类"最小"的元素——它与原集合不共享任何元素。
+
+\begin{corollary}
+  不存在以自身为元素之一的集合。即：$\forall X \; (X \notin X)$。
+\end{corollary}
+
+\begin{proof}
+  假设存在 $X$ 使得 $X \in X$。构造新集合 $Y = \{X\}$（由配对公理保证存在）。则 $Y \neq \varnothing$ 且其唯一元素为 $X$。但是
+  \[
+    X \in X \cap Y \neq \varnothing
+  \]
+  与正则公理矛盾。故假设不成立。
+\end{proof}
+
+\begin{explorebox}
+  \textbf{正则公理的深层意义}\par
+  正则公理保证了集合论的宇宙具有良基（well-founded）结构——不存在无穷降链
+  \[
+    \cdots \in x_{3} \in x_{2} \in x_{1} \in x_{0}
+  \]
+  这意味着我们可以使用 $\in$-归纳法（类似于数学归纳法在自然数上的应用），这对序数理论的展开至关重要。它也是集合论宇宙的累积层级 $V = \bigcup_{\alpha} V_{\alpha}$ 得以建立的基础。
+\end{explorebox}
+
+% ------------------------------------------------------------
+\subsection{替换公理模式 (Axiom Schema of Replacement)}
+
+\begin{axiombox}[替换公理模式]
+  对每个合式公式 $\Phi(x, y, p)$（其中 $p$ 为参数）和集合 $X$：
+  \[
+    \forall x\, \exists!\, y \; \bigl( \Phi(x, y, p) \bigr) \implies
+    \forall X\, \exists Y\, \forall y\; \Bigl( y \in Y \iff \exists x \in X \; \Phi(x, y, p) \Bigr)
+  \]
+\end{axiombox}
+
+替换公理的含义是：如果 $\Phi$ 对每个 $x$ 都唯一确定了一个 $y$（即 $\Phi$ 在 $X$ 上定义了一个"类函数"），那么这些 $y$ 的全体构成一个集合。
+
+\begin{remark}
+  与分离公理类似，替换公理也是一个\textbf{公理模式}——每取一个具体的 $\Phi$ 就得到一条公理。替换公理模式是 Fraenkel 于 1922 年对 Zermelo 原始体系的补充，因此该体系称为 \textbf{Zermelo-Fraenkel} 集合论。
+\end{remark}
+
+\begin{explorebox}
+  \textbf{为什么需要替换公理？}\par
+  替换公理在构造"大"集合时不可或缺。一个经典的例子是构造序数 $\omega + \omega$：若仅有分离公理而无替换公理，则无法证明 $\{\omega, \omega+1, \omega+2, \dots\}$（可数个序数的集合）的存在。替换公理保证了对已知集合 $X$ 做"替换操作"得到的新集合不会超过集合的范畴——它为构造大序数和不可达基数等对象铺平了道路。
+\end{explorebox}
+
+% ------------------------------------------------------------
+\subsection{无穷公理 (Axiom of Infinity)}
+
+\begin{definition}[归纳集]
+  若集合 $A$ 满足：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $0 \defeq \varnothing \in A$,
+    \item 若 $n \in A$，则 $n^{+} \defeq n \cup \{n\} \in A$,
+  \end{enumerate}
+  则称 $A$ 为\textbf{归纳集}。$n^{+}$ 称为集合 $n$ 的\textbf{后继}。
+\end{definition}
+
+\begin{axiombox}[无穷公理]
+  \[
+    \exists x\; \Bigl( (\varnothing \in x) \land \forall y \in x \; (y \cup \{y\} \in x) \Bigr)
+  \]
+  即：\textbf{存在一个归纳集。}
+\end{axiombox}
+
+\begin{remark}
+  无穷公理断言了归纳集的存在，进而\textbf{承认了实在无穷 (actual infinity)}——一个包含了无限多个元素的集合确实存在。这在数学史上是一次深刻的认识论转向：从亚里士多德时代只接受潜无穷（potential infinity，如"数列可以一直延续下去但永不完结"），到 Cantor 的大胆断言——无限本身也可以作为一个完备的对象被我们研究。
+\end{remark}
+
+\begin{definition}[自然数]
+  利用无穷公理，我们可以构造标准的自然数集合 $\mathbb{N}$：
+  \begin{align*}
+    0 &\defeq \varnothing \\
+    1 &\defeq 0^{+} = \{\varnothing\} = \{0\} \\
+    2 &\defeq 1^{+} = \{\varnothing, \{\varnothing\}\} = \{0, 1\} \\
+    3 &\defeq 2^{+} = \{0, 1, 2\} \\
+    &\;\;\vdots
+  \end{align*}
+  取最小的归纳集（所有归纳集的交）即得 $\mathbb{N}$。
+\end{definition}
+
+\begin{explorebox}
+  \textbf{von Neumann 序数的智慧}\par
+  上述自然数的构造称为 von Neumann 序数构造。它的精妙之处在于：
+  \begin{itemize}
+    \item 每个自然数 $n$ 恰有 $n$ 个元素（$|n|=n$）
+    \item $n < m \iff n \in m$——"小于"关系被化约为"属于"关系
+    \item $n \subseteq m \iff n \leq m$——"小于等于"关系被化约为子集关系
+  \end{itemize}
+  这完美体现了集合论的"一切皆集合"纲领——连我们最熟悉的自然数，本质上也不过是某种特殊的集合结构！
+\end{explorebox}
+
+% ============================================================
+%                    第六部分：总结与展望
+% ============================================================
+
+\section{总结与展望}
+
+\subsection{\ZFC{} 公理体系的全貌}
+
+至此，\ZFC{} 的九大公理（模式）已全部呈现：
+
+\begin{tcolorbox}[colback=boxbg,colframe=axiomcolor!60,coltext=black,coltitle=black,title=\textbf{\ZFC{} 公理体系全景图},fonttitle=\bfseries]
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{外延公理}：集合由元素决定（同一性标准）
+  \item \textbf{分离公理模式}：从已知集合中筛出子集（安全构造）
+  \item \textbf{配对公理}：打包两个集合
+  \item \textbf{并集公理}：展平一层大括号
+  \item \textbf{幂集公理}：构造幂集（向"更大"跳跃）
+  \item \textbf{正则公理}：良基性、禁止 $x \in x$
+  \item \textbf{替换公理模式}：通过类函数构造新集合
+  \item \textbf{无穷公理}：实在无穷的入场券
+  \item \textbf{选择公理}：任意选取的可能性
+\end{enumerate}
+\end{tcolorbox}
+
+\begin{explorebox}
+  \textbf{公理的"分工"}\par
+  从集合的累积层级 $V$ 的角度来看：
+  \begin{itemize}
+    \item 公理 1--5 和 8 决定了下层集合的"宽度"和"高度"
+    \item 公理 6 (正则公理) 确保所有集合都在某个 $V_{\alpha}$ 中（$V = \bigcup_{\alpha} V_{\alpha}$）
+    \item 公理 7 (替换公理) 使得 $\alpha$ 可以走得"足够远"
+    \item 公理 9 (选择公理) 与前三者均独立，是一个"外部增强"
+  \end{itemize}
+  九条公理各司其职，共同撑起了现代数学的大厦。
+\end{explorebox}
+
+\subsection{进一步学习方向}
+
+\begin{itemize}
+  \item \textbf{序数与基数}：利用 \ZF{} 公理严格定义序数（ordinal）和基数（cardinal），研究超限归纳法和超限递归。
+  \item \textbf{连续统假设}：$\aleph_{1} = 2^{\aleph_{0}}$ 是否成立？Cohen 的力迫法（forcing）如何证明其独立性。
+  \item \textbf{大基数公理}：在 \ZFC{} 之上添加更强的无穷公理（如不可达基数、可测基数）以增强证明力。
+  \item \textbf{范畴论视角}：ETCS（Lawvere 的集合范畴公理化）作为 \ZFC{} 的替代基础。
+\end{itemize}
+
+\begin{historybox}
+  \textbf{数学基础的"三次危机"与集合论}\par
+  \begin{enumerate}[leftmargin=*]
+    \item \textbf{第一次（古希腊）}：无理数的发现 $\to$ Eudoxus 的比例论 $\to$ Dedekind 分割
+    \item \textbf{第二次（17--18世纪）}：微积分中无穷小量的争议 $\to$ Cauchy-Weierstrass 的 $\varepsilon$-$\delta$ 极限理论
+    \item \textbf{第三次（19--20世纪）}：罗素悖论与集合论悖论 $\to$ \ZFC{} 公理化集合论
+  \end{enumerate}
+  有趣的是，第三次危机至今仍在延续——选择公理的争议、连续统假设的独立性、以及对 \ZFC{} 一致性的担忧（G\"odel 第二不完全性定理告诉我们：\ZFC{} 无法证明自身的一致性）。这恰恰说明：数学基础的研究永无止境，而我们正站在巨人的肩膀上。
+\end{historybox}
+
+% ============================================================
+%                        习题
+% ============================================================
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+
+\begin{enumerate}[leftmargin=*]
+
+  \item \textbf{（合式公式练习）} 判断以下表达式是否为合式公式，并说明理由：
+  \begin{enumerate}
+    \item $\forall x (x \in y \implies x \in z)$
+    \item $\exists X \forall y (y \in X \iff y = y)$
+    \item $(x \in y \land (y \in z)) \lor \neg (x = z)$
+    \item $\forall x \exists x (x \in y)$
+  \end{enumerate}
+
+  \item \textbf{（分离公理的应用）} 使用分离公理证明：对任意集合 $A$ 和 $B$，交集 $A \cap B$ 是一个集合。
+
+  \item \textbf{（外延公理）} 证明 $\{a, a\} = \{a\}$ 和 $\{a, b\} = \{b, a\}$。（提示：使用外延公理。）
+
+  \item \textbf{（有序对的性质）} 详细证明：若 $(x, y) = (u, v)$，则 $x = u$ 且 $y = v$。（分情形讨论）
+
+  \item \textbf{（等价关系与划分）} 在实数集 $\mathbb{R}$ 上定义关系：
+  \[
+    x \sim y \iff x - y \in \mathbb{Z}
+  \]
+  \begin{enumerate}
+    \item 验证 $\sim$ 是等价关系。
+    \item 描述等价类 $[x]$ 的结构。
+    \item 商集 $\mathbb{R}/\!\sim$ 在几何上对应什么？
+  \end{enumerate}
+
+  \item \textbf{（单射与满射）} 构造具体的映射以说明定理 \ref{thm:inj-surj} 中两个方向的证明思路。即：给定一个具体的单射 $f: \mathbb{N} \to \mathbb{Z}$，按照证明中的方法构造出满射 $g: \mathbb{Z} \to \mathbb{N}$。
+
+  \item \textbf{（选择公理的思考）} 考虑集族 $X = \{\{1, 2\}, \{3, 4\}, \{5, 6\}\}$。
+  \begin{enumerate}
+    \item 写出至少三个不同的选择函数 $f: X \to \bigcup X$。
+    \item 如果 $X$ 是全体非空开区间 $(a, b) \subseteq \mathbb{R}$ 构成的集族，是否存在不需要选择公理的选择函数？请给出理由。
+  \end{enumerate}
+
+  \item \textbf{（正则公理）}
+  \begin{enumerate}
+    \item 使用正则公理证明不存在集合 $X$ 使得 $X = \{X\}$。
+    \item 证明不存在集合 $a, b$ 使得 $a \in b$ 且 $b \in a$。
+  \end{enumerate}
+
+  \item \textbf{（自然数构造）} 按照 von Neumann 的构造方式，写出 $4$ 和 $5$ 的集合表示。验证 $3 \in 4$ 和 $3 \subseteq 4$ 均成立。
+
+  \item \textbf{（综合题）} 在 \ZF{} 体系（不加 AC）中，我们是否能够证明：存在一个从 $\mathbb{R}$ 到 $\mathbb{Q}$ 的满射？请说明你的推理。
+
+\end{enumerate}
+
+% ============================================================
+%                    进一步阅读
+% ============================================================
+
+\section*{进一步阅读}
+\addcontentsline{toc}{section}{进一步阅读}
+
+\begin{enumerate}[leftmargin=*]
+  \item Halmos, P. R. \textit{Naive Set Theory}. Springer, 1974.（朴素但严谨的入门读物）
+  \item Jech, T. \textit{Set Theory}. 3rd ed., Springer, 2002.（标准的研究生级参考书）
+  \item Kunen, K. \textit{Set Theory: An Introduction to Independence Proofs}. North-Holland, 1980.（力迫法的经典教材）
+  \item Potter, M. \textit{Set Theory and Its Philosophy}. Oxford University Press, 2004.（哲学视角下的集合论）
+  \item Enderton, H. B. \textit{Elements of Set Theory}. Academic Press, 1977.（本科生级别的优秀教材）
+\end{enumerate}
+
+\end{document}

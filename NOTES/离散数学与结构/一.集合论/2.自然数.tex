@@ -1,0 +1,905 @@
+% !TEX program = xelatex
+% 自然数与 Peano 公理讲义
+% 从 ZFC 公理体系构造自然数
+
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 数学与符号包 ====================
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}           % \mathscr 字体
+
+% ==================== 版面与样式 ====================
+\usepackage[a4paper,margin=2.5cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[skins]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage[x11names]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage{etoolbox}
+
+% ==================== 颜色定义 ====================
+\definecolor{axiomcolor}{RGB}{25,118,210}
+\definecolor{theoremcolor}{RGB}{56,142,60}
+\definecolor{examplecolor}{RGB}{211,47,47}
+\definecolor{notecolor}{RGB}{255,143,0}
+\definecolor{proofcolor}{RGB}{94,53,177}
+\definecolor{remarkcolor}{RGB}{0,131,143}
+\definecolor{backgroundcolor}{RGB}{248,249,250}
+\definecolor{boxbg}{RGB}{245,245,252}
+
+% ==================== 定理环境 ====================
+\newtheoremstyle{mystyle}%
+  {6pt}% 上方间距
+  {6pt}% 下方间距
+  {\itshape}% 正文字体
+  {0pt}% 缩进
+  {\bfseries\color{theoremcolor}}% 标题字体
+  {.}% 标题后标点
+  {5pt}% 标题后间距
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}% 标题格式
+
+\theoremstyle{mystyle}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem*{exploration}{探索}
+
+% ==================== tcolorbox 盒子 ====================
+\newtcolorbox{axiombox}[1][]{
+  colback=axiomcolor!5,
+  colframe=axiomcolor!60,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={#1},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=axiomcolor!10,colframe=axiomcolor!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{importantbox}{
+  colback=red!5,
+  colframe=red!60,
+  coltext=black,
+  coltitle=red!80!black,
+  fonttitle=\bfseries,
+  title={! 重要},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=red!10,colframe=red!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{explorebox}{
+  colback=remarkcolor!5,
+  colframe=remarkcolor!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={启发性探索},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=remarkcolor!10,colframe=remarkcolor!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{historybox}{
+  colback=orange!5,
+  colframe=orange!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={历史注记},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=orange!10,colframe=orange!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+% ==================== 页眉页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray!70}自然数与 Peano 公理讲义}
+\fancyhead[R]{\small\color{gray!70}\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==================== 标题格式 ====================
+\titleformat{\section}[hang]
+  {\LARGE\bfseries\color{axiomcolor}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}[hang]
+  {\Large\bfseries\color{axiomcolor!80}}
+  {\thesubsection}{1em}{}
+
+% ==================== 自定义命令 ====================
+\newcommand{\ZFC}{\textsf{ZFC}}
+\newcommand{\ZF}{\textsf{ZF}}
+\newcommand{\defeq}{\overset{\mathrm{def}}{=}}
+\newcommand{\powerset}{\mathscr{P}}
+\newcommand{\bigunion}{\bigcup}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PA}{\textsf{PA}}
+
+% ==================== 文档信息 ====================
+\title{
+  \vspace{3cm}
+  {\Huge\bfseries 自然数与 Peano 公理}\\[0.5cm]
+  {\Large ZFC 体系下自然数的构造与性质}\\[1cm]
+  {\normalsize 从无穷公理到算术：一切皆集合}
+  \vspace{2cm}
+}
+\author{}
+\date{\today}
+\newcommand{\subtitle}{Peano 公理 $\leftarrow$ ZFC 定理}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\vfill
+\begin{center}
+  \itshape\large
+  ``God made the integers; all else is the work of man.''\\[0.3cm]
+  \rmfamily --- Leopold Kronecker
+\end{center}
+
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+% ============================================================
+%                 第一部分：从无穷公理到自然数集
+% ============================================================
+
+\section{从无穷公理到自然数集}
+
+在上一讲中，我们建立了 \ZFC{} 公理体系的全部九条公理。其中最后一条——无穷公理——断言了\textbf{归纳集的存在性}。这一讲，我们将以无穷公理为起点，严格地构造出自然数集合，并证明我们熟知的 Peano 公理在 \ZFC{} 体系中不过是一系列定理。
+
+\begin{importantbox}
+  本讲的核心命题：\textbf{ZFC 公理可以把 Peano 公理变成定理。} 这意味着：我们不需要把自然数当作"天赋"的原始概念——只需接受九条集合论公理，自然数及其全部性质便自动涌现。
+\end{importantbox}
+
+\subsection{归纳集与自然数集 $\omega$}
+
+回顾上一讲的无穷公理——它断言了归纳集的存在：
+
+\begin{definition}[归纳集]
+  若集合 $A$ 满足：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $0 \defeq \varnothing \in A$,
+    \item 若 $n \in A$，则 $n^{+} \defeq n \cup \{n\} \in A$,
+  \end{enumerate}
+  则称 $A$ 为\textbf{归纳集}。$n^{+}$ 称为集合 $n$ 的\textbf{后继}。
+\end{definition}
+
+\begin{axiombox}[无穷公理（回顾）]
+  \[
+    \exists x\; \Bigl( (\varnothing \in x) \land \forall y \in x \; (y \cup \{y\} \in x) \Bigr)
+  \]
+  即：\textbf{存在一个归纳集。}
+\end{axiombox}
+
+有了至少一个归纳集之后，我们可以定义"最小"的归纳集：
+
+\begin{definition}[自然数集 $\omega$]
+  定义
+  \[
+    \omega \defeq \bigcap \{ I : I \text{ 是归纳集} \}
+  \]
+  即 $\omega$ 是所有归纳集的交集。可以验证，$\omega$ 自身也是一个归纳集，且它是\textbf{包含于任何一个归纳集}的最小归纳集。$\omega$ 中的元素称为\textbf{自然数}。
+\end{definition}
+
+\begin{remark}
+  容易验证，任意多个归纳集的交仍然是归纳集——这保证了 $\omega$ 的定义是良定义的。其中的关键在于：$0 = \varnothing$ 属于每一个归纳集，且后继运算在每一个归纳集中都是封闭的，因此这两个性质在交集上仍然成立。
+\end{remark}
+
+\begin{explorebox}
+  \textbf{为什么定义为"最小归纳集"？}\par
+  无穷公理只告诉我们"存在某个归纳集"，但并没有告诉我们这个归纳集是"唯一的"或"最小的"。实际上，归纳集可以非常大——例如 $\omega \cup \{\omega, \omega^{+}, \dots\}$ 也是一个归纳集（它包含了超限序数）。如果我们想得到\textbf{恰好是}我们直觉中的自然数 $0, 1, 2, \dots$，就必须取所有归纳集的交，从而"截断"多余的庞大部分。这体现了公理化方法中常见的一招：\textbf{用"全体…的交"来提取极小对象}。
+\end{explorebox}
+
+\subsection{自然数的直观面貌}
+
+按照 von Neumann 的构造，前几个自然数呈现为：
+
+\[
+  0 = \varnothing,\quad
+  1 = 0^{+} = \{0\} = \{\varnothing\},\quad
+  2 = 1^{+} = \{0, 1\} = \{\varnothing, \{\varnothing\}\},\quad
+  3 = 2^{+} = \{0, 1, 2\}
+\]
+
+一般地，每个自然数 $n$ 恰好就是比它小的所有自然数的集合：
+\[
+  n = \{0, 1, 2, \dots, n-1\}
+\]
+
+\begin{explorebox}
+  \textbf{这揭示了一个惊人的事实：自然数就是比它小的一切自然数的集合。}\par
+  在 von Neumann 构造中，"数"和"集合"完全融为一体。$3 \in 5$ 不仅是一个集合论命题，它还等价于 $3 < 5$；$3 \subseteq 5$ 等价于 $3 \leq 5$。这就是说，\textbf{$\in$ 关系和 $\subseteq$ 关系精确地编码了自然数之间的序关系}。这种"一石二鸟"的精妙设计是 von Neumann 于 1923 年提出的，它使得序数理论可以在集合论的框架下自然展开。
+\end{explorebox}
+
+% ============================================================
+%                 第二部分：归纳原理与 Peano 公理
+% ============================================================
+
+\section{归纳原理与 Peano 公理体系}
+
+\subsection{归纳原理——数学归纳法的基础}
+
+由 $\omega$ 的最小性，我们立即得到数学归纳法的集合论基础：
+
+\begin{theorem}[归纳原理]
+  设集合 $A \subseteq \omega$ 且满足：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $0 \in A$,
+    \item $\forall n \in \omega \; (n \in A \implies n^{+} \in A)$,
+  \end{enumerate}
+  则 $A = \omega$。
+\end{theorem}
+
+\begin{proof}
+  条件 (1) 和 (2) 恰好说明 $A$ 是一个归纳集。由 $\omega$ 的定义——$\omega$ 是所有归纳集的交，因此 $\omega$ 包含于每一个归纳集，即 $\omega \subseteq A$。又已知 $A \subseteq \omega$，故 $A = \omega$。\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+  \textbf{归纳原理是数学归纳法的集合论根基。} 在日常数学中，我们使用数学归纳法证明某个性质 $P(n)$ 对所有自然数成立：验证 $P(0)$ 成立，再验证 $P(n) \Rightarrow P(n^{+})$。从集合论的视角，这不过是取 $A = \{n \in \omega : P(n)\}$ 并应用归纳原理。
+\end{importantbox}
+
+\subsection{每个非零自然数都有前驱}
+
+一个自然数 $n$ 的"前驱"是指满足 $m^{+} = n$ 的 $m$。直观上，除了 $0$ 以外每个自然数都应该有前驱。这需要用归纳原理来证明：
+
+\begin{theorem}[非零自然数必有前驱]
+  \[
+    \forall n \in \omega,\; n = 0 \;\lor\; \exists m \in \omega \; (m^{+} = n)
+  \]
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 我们想证明"每个自然数要么是 $0$，要么是某个自然数的后继"。如何把这件事表述成一个归纳证明？关键是将"要么是 $0$，要么有前驱"这个性质做成一个集合 $A$，然后证明 $A$ 是归纳集。
+
+  构造集合
+  \[
+    A = \{0\} \cup \{ n \in \omega : \exists m \in \omega \; (m^{+} = n) \}
+  \]
+  即 $A$ 是"$0$ 以及所有拥有前驱的自然数"的集合。
+
+  \medskip\noindent
+  \textbf{验证 $0 \in A$：} 由构造，$0$ 被显式放入 $A$，故 $0 \in A$。
+
+  \medskip\noindent
+  \textbf{验证封闭性：} 设 $n \in A$。取 $m = n$，则 $m^{+} = n^{+}$。因此 $n^{+}$ 拥有前驱（即 $n$），故 $n^{+} \in A$。
+
+  由归纳原理，$A = \omega$。这意味着每个自然数要么是 $0$，要么拥有前驱。\hfill $\square$
+\end{proof}
+
+\subsection{传递集}
+
+在继续推导 Peano 公理之前，我们需要引入一个至关重要的结构概念——传递集。它不仅在本讲中扮演核心角色，更是整个序数理论的基石。
+
+\begin{definition}[传递集]
+  若集合 $A$ 满足
+  \[
+    a \in A \implies a \subseteq A,
+  \]
+  则称 $A$ 是\textbf{传递集}。
+\end{definition}
+
+\begin{proposition}[传递集的等价刻画]
+  \label{prop:trans-equiv}
+  $T$ 是传递集当且仅当
+  \[
+    a' \in a \in T \implies a' \in T.
+  \]
+  换言之，传递集的"元素的元素"仍然是它的元素——这正是"传递"一词的由来：$\in$ 关系在 $T$ 上具有传递性。
+\end{proposition}
+
+\begin{proof}
+  （$\Rightarrow$）设 $T$ 是传递集，$a' \in a \in T$。由传递集定义，$a \in T \implies a \subseteq T$，故 $a' \in a \subseteq T$，即 $a' \in T$。
+
+  （$\Leftarrow$）设 $a' \in a \in T \implies a' \in T$ 对任意 $a, a'$ 成立。任取 $a \in T$，需证 $a \subseteq T$。对任意 $a' \in a$，由条件即知 $a' \in T$。故 $a \subseteq T$。\hfill $\square$
+\end{proof}
+
+\begin{proposition}[传递集的更多等价条件]
+  \label{prop:trans-more}
+  \[
+    T \text{ 是传递集} \iff \bigcup T \subseteq T \iff T \subseteq \powerset(T)
+  \]
+\end{proposition}
+
+\begin{proof}
+  （$T$ 传递 $\iff \bigcup T \subseteq T$）：
+  若 $T$ 传递，任取 $x \in \bigcup T$，则存在 $a \in T$ 使 $x \in a$。由传递性 $a \subseteq T$，故 $x \in T$。
+  反之，若 $\bigcup T \subseteq T$，则对任意 $a \in T$ 和 $x \in a$，有 $x \in \bigcup T \subseteq T$，故 $a \subseteq T$。
+
+  （$T$ 传递 $\iff T \subseteq \powerset(T)$）：
+  若 $T$ 传递，则对任意 $a \in T$ 有 $a \subseteq T$，即 $a \in \powerset(T)$，故 $T \subseteq \powerset(T)$。
+  反之，若 $T \subseteq \powerset(T)$，则 $a \in T \implies a \in \powerset(T) \implies a \subseteq T$。\hfill $\square$
+\end{proof}
+
+\begin{proposition}[传递集的封闭性]
+  \label{prop:trans-closed}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item 若 $A, B$ 是传递集，则 $A \cup B$ 与 $A \cap B$ 也是传递集。
+    \item 若 $A$ 是传递集，则其后继 $A^{+} = A \cup \{A\}$ 也是传递集。
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  (1) 设 $x \in A \cup B$。若 $x \in A$，由 $A$ 传递得 $x \subseteq A \subseteq A \cup B$；若 $x \in B$ 同理。交集类似。
+
+  (2) 设 $x \in A^{+} = A \cup \{A\}$。若 $x \in A$，由 $A$ 传递得 $x \subseteq A \subseteq A^{+}$。若 $x = A$，则 $x = A \subseteq A \subseteq A^{+}$。故 $A^{+}$ 传递。\hfill $\square$
+\end{proof}
+
+\begin{theorem}[每个自然数都是传递集]
+  \label{thm:natural-transitive}
+  \[
+    \forall n \in \omega,\; n \text{ 是传递集}.
+  \]
+\end{theorem}
+
+\begin{proof}
+  用归纳法。令 $A = \{ n \in \omega : n \text{ 是传递集} \}$。
+
+  $0 = \varnothing$ 是传递集（空集的条件空洞地为真）。
+
+  设 $n \in A$，即 $n$ 是传递集。由命题 \ref{prop:trans-closed}，$n^{+} = n \cup \{n\}$ 也是传递集，故 $n^{+} \in A$。
+
+  由归纳原理，$A = \omega$。\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+  \textbf{每个自然数都是传递集}这一事实，为后续利用 $\in$ 关系定义"小于"关系奠定了逻辑基础。因为 $n \in m$ 时，由 $m$ 的传递性，$n$ 的所有元素（即所有比 $n$ 小的自然数）也都属于 $m$。这使得 $\in$ 关系的行为恰好符合我们对"小于"的直觉。
+\end{importantbox}
+
+\begin{remark}
+  \textbf{传递集与归纳集的关系：二者互不蕴含。}
+  \begin{itemize}
+    \item 传递集不一定是归纳集。例如 $\{\varnothing\}$（即 $\{0\}$）是传递集，但不是归纳集（$1 = \{\varnothing\} \notin \{\varnothing\}$）。
+    \item 归纳集也不一定是传递集。例如，取 $I = \omega \cup \{A, A^{+}, \dots\}$，其中 $A = \{\omega\}$。因为 $\omega \notin I$（$\omega \in A$ 但 $A$ 的元素 $\omega$ 不在 $I$ 中），故 $I$ 不是传递集，但可以验证 $I$ 是归纳集。
+  \end{itemize}
+  这种独立性的观察非常重要——它提醒我们不要混淆这两种结构性定义，尽管在自然数这一特例中，二者美妙地重合了。
+\end{remark}
+
+\subsection{Peano 公理——从公理到定理}
+
+我们现在证明：在 \ZFC{} 体系下，经典的 Peano 五条公理全部成立为定理。这是公理集合论的一大胜利——Peano 算术的公理不再是出发点，而是更深层公理的逻辑推论。
+
+\begin{historybox}
+  \textbf{Giuseppe Peano (1858--1932)}\par
+  意大利数学家 Peano 于 1889 年在《算术原理新方法》（\textit{Arithmetices principia, nova methodo exposita}）中提出了著名的五条公理，用拉丁文书写，由此奠定了形式化算术的基础。Peano 的工作深受 Dedekind 的影响——事实上，Dedekind 在 1888 年的《数是什么，数应是什么》中已经给出了实质上等价的刻画。Peano 的贡献在于将其提炼为极简的五条公理体系，并引入了我们今天广泛使用的符号 $\in$（属于）、$\cup$（并）、$\cap$（交）等。有趣的是，Peano 本人一生致力于用自创的"无屈折拉丁语"（Latino sine flexione）写作，试图创造一种国际化的科学语言。
+\end{historybox}
+
+\begin{axiombox}[Peano 公理（经典形式）]
+  设 $\N$ 是一个集合，$0 \in \N$，$s: \N \to \N$ 是后继函数。则：
+  \begin{enumerate}[label=\textbf{P\arabic*},leftmargin=*]
+    \item $0 \in \N$。（零是自然数）
+    \item $\forall n \in \N,\; s(n) \in \N$。（后继仍在 $\N$ 中）
+    \item $\forall n \in \N,\; s(n) \neq 0$。（$0$ 不是任何自然数的后继）
+    \item $\forall n, m \in \N,\; s(n) = s(m) \implies n = m$。（后继是单射——不同自然数后继不同）
+    \item 若 $A \subseteq \N$ 满足 $0 \in A$ 且 $n \in A \implies s(n) \in A$，则 $A = \N$。（归纳原理）
+  \end{enumerate}
+\end{axiombox}
+
+在 \ZFC{} 中取 $\N = \omega$，$s(n) = n^{+} = n \cup \{n\}$。我们逐条验证：
+
+\begin{theorem}[P1 \& P2]
+  $0 \in \omega$，且 $\forall n \in \omega,\; n^{+} \in \omega$。
+\end{theorem}
+
+\begin{proof}
+  这两条直接由 $\omega$ 作为归纳集的定义导出——$\omega$ 本身就是归纳集。\hfill $\square$
+\end{proof}
+
+\begin{theorem}[P3：零不是后继]
+  $\forall n \in \omega,\; n^{+} \neq 0$。
+\end{theorem}
+
+\begin{proof}
+  $n^{+} = n \cup \{n\}$ 必然包含 $n$ 作为元素，而 $0 = \varnothing$ 不含任何元素。故 $n^{+} \neq 0$。\hfill $\square$
+\end{proof}
+
+\begin{theorem}[P4：后继的单射性]
+  $\forall n, m \in \omega,\; n^{+} = m^{+} \implies n = m$。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 由于 $n^{+}$ 和 $m^{+}$ 中编码了各自"内部结构"的信息，仅由 $n \cup \{n\} = m \cup \{m\}$ 要推出 $n = m$，关键是用正则公理排除 $n \in n$ 或 $m \in m$ 之类的循环情况。
+
+  设 $n^{+} = m^{+}$，即 $n \cup \{n\} = m \cup \{m\}$。由于 $n \in n^{+} = m^{+} = m \cup \{m\}$，我们有 $n \in m$ 或 $n = m$。类似地，$m \in n$ 或 $m = n$。
+
+  若 $n = m$，则已证毕。否则，必有 $n \in m$ 且 $m \in n$。由定理 \ref{thm:natural-transitive}，$m$ 是传递的，故 $n \in m \implies n \subseteq m$。同理 $m \in n \implies m \subseteq n$。于是 $n = m$（外延公理），矛盾。
+
+  更直接地：$n \in m \land m \in n$ 与正则公理矛盾（考虑集合 $\{n, m\}$，其每个元素与 $\{n, m\}$ 的交都非空）。因此只能是 $n = m$。\hfill $\square$
+\end{proof}
+
+\begin{theorem}[P5：归纳原理]
+  $\omega$ 满足归纳原理。
+\end{theorem}
+
+\begin{proof}
+  这已在 \S2.1 中作为定理证明——它直接来自 $\omega$ 的最小性。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{Peano 公理并不唯一刻画自然数}\par
+  \ZF{} 中的 $\omega$ 满足 Peano 公理，但 Peano 公理在（一阶逻辑下的）\PA{} 中有非标准模型——存在包含"无穷大自然数"的模型，它们满足全部 Peano 公理却与 $\omega$ 不同构。这揭示了集合论比 Peano 算术更"强"：集合论中能表述和证明的关于自然数的命题，严格多于 Peano 算术中所能表述的。
+
+  一个有趣的推论：存在一个具体的 Diophantine 方程，其无解性在 \PA{} 中无法证明，但在 \ZFC{} 中可以证明——这是 G\"odel 不完全性定理的现代形式（与 Matiyasevich 的 Hilbert 第十问题的否定解决相关）。
+
+  \textbf{然而在二阶逻辑中，Peano 公理确是范畴性的（categorical）——它们唯一地刻画了自然数结构。} 区别在于二阶归纳公理可以量化所有子集，而一阶的归纳公理模式只能量化可定义子集。
+\end{explorebox}
+
+% ============================================================
+%                 第三部分：自然数的序结构
+% ============================================================
+
+\section{自然数的序结构}
+
+有了传递集的性质，我们现在可以严格定义自然数的大小关系——而且，令人惊叹的是，这个定义完全建立在 $\in$（属于）关系之上。
+
+\subsection{序关系的定义}
+
+由传递集的性质，利用 $\in$ 构造序：
+
+\begin{definition}[自然数上的序]
+  对自然数 $n, m \in \omega$，定义：
+  \[
+    n < m \;\defeq\; n \in m
+  \]
+  进而：
+  \begin{align*}
+    m > n \;&\defeq\; n < m \\
+    n \leq m \;&\defeq\; n < m \;\lor\; n = m
+  \end{align*}
+\end{definition}
+
+\begin{remark}
+  这个定义之所以有效，是因为每个自然数 $n$ 恰好是比它小的所有自然数的集合：$n = \{0, 1, \dots, n-1\}$。因此 $m \in n$ 等价于 $m$ 在 $n$ 的"元素清单"中——这恰好就是 $m$ 小于 $n$ 的意思。这正是 von Neumann 序数构造最为精妙之处。
+\end{remark}
+
+\subsection{三歧性（Trichotomy）}
+
+序关系的核心性质是三歧性——任意两个自然数之间恰有一种大小关系成立。
+
+\begin{theorem}[三歧性]
+  \label{thm:trichotomy}
+  设 $n, m \in \omega$，则以下三个命题恰有一个成立：
+  \[
+    n \in m,\quad n = m,\quad m \in n
+  \]
+  用序的语言即：$n < m,\; n = m,\; n > m$ 恰有一个成立。
+\end{theorem}
+
+\begin{remark}
+  若同时有多个结论成立——例如 $n \in m$ 且 $m \in n$——则 $\{n, m\}$ 的每个元素都与它相交（$n \in m \cap \{n, m\}, \; m \in n \cap \{n, m\}$），与正则公理矛盾。因此三个命题\textbf{互斥}。证明的难点在于证明\textbf{至少有一个}成立。
+\end{remark}
+
+在证明三歧性之前，我们先建立一个关键引理：
+
+\begin{lemma}[$\in$ 关系被后继保持]
+  \label{lem:succ-mono}
+  \[
+    \forall n, m \in \omega,\; n \in m \implies n^{+} \in m^{+}
+  \]
+\end{lemma}
+
+\begin{proof}
+  \textbf{动机：} 直观上，$n < m$ 意味着 $n^{+} \leq m$，而 $m^{+}$ 是 $m$ 的后继，当然大于 $m$。我们需要在集合论框架下严格证明 $n^{+} \in m^{+}$。如果直接对 $n$ 做归纳，$n = 0$ 的情况需要特殊处理。因此我们选择\textbf{对 $m$ 做归纳}——固定任意 $n$，证明所有大于 $n$ 的 $m$ 都满足 $n^{+} \in m^{+}$。
+
+  固定任意 $n \in \omega$。构造集合
+  \[
+    A_n = \{ m \in \omega : n \in m \implies n^{+} \in m^{+} \}
+  \]
+  我们将证明 $A_n$ 是归纳集，从而 $A_n = \omega$。
+
+  \medskip\noindent
+  \textbf{基始：$0 \in A_n$。} 前提 $n \in 0$ 恒假（空集无元素）。虚假前提可推出任何结论，故蕴涵式空洞地真。$0 \in A_n$。
+
+  \medskip\noindent
+  \textbf{归纳步：设 $m \in A_n$，证 $m^{+} \in A_n$。}
+
+  我们需要证明：若 $n \in m^{+}$，则 $n^{+} \in m^{++}$。
+
+  注意 $m^{+} = m \cup \{m\}$，故 $n \in m^{+} \iff n \in m \lor n = m$。
+
+  \begin{itemize}
+    \item 若 $n \in m$：由归纳假设 $m \in A_n$，得 $n^{+} \in m^{+} \subseteq m^{++}$（因为 $m^{+} \in m^{++}$ 且 $m^{++}$ 是传递集）。故 $n^{+} \in m^{++}$。（更直接：$n^{+} \in m^{+}$ 且 $m^{+} \in m^{++}$，由 $m^{++}$ 的传递性知 $n^{+} \in m^{++}$。）
+    \item 若 $n = m$：则 $n^{+} = m^{+} \in m^{++}$（因为 $m^{+} \in m^{+} \cup \{m^{+}\} = m^{++}$）。
+  \end{itemize}
+
+  两种情况下均有 $n^{+} \in m^{++}$，故 $m^{+} \in A_n$。
+
+  由归纳原理，$A_n = \omega$。由 $n$ 的任意性，引理得证。\hfill $\square$
+\end{proof}
+
+\begin{proof}[三歧性（定理 \ref{thm:trichotomy}）的证明]
+  \textbf{动机：} 我们需要证明：对任意 $n$，所有 $m$ 都与 $n$ 可比。这自然让人想到对 $m$ 做归纳。然而，归纳的基始——证明 $0$ 与任意 $n$ 可比——本身就需要对 $n$ 做一个小归纳。这就是所谓的"归纳套归纳"模式。
+
+  \textbf{第一步：先证 $0$ 与一切自然数可比。}
+
+  令 $B = \{ n \in \omega : n = 0 \lor 0 \in n \}$。我们将证明 $B = \omega$。
+
+  $0 \in B$ 显然成立（$0 = 0$）。
+
+  设 $n \in B$。则或者 $n = 0$，或者 $0 \in n$。
+  \begin{itemize}
+    \item 若 $n = 0$，则 $n^{+} = 1 = \{0\}$，有 $0 \in \{0\} = n^{+}$，故 $n^{+} \in B$。
+    \item 若 $0 \in n$，则 $0 \in n \in n^{+}$，由 $n^{+}$ 的传递性（定理 \ref{thm:natural-transitive}）得 $0 \in n^{+}$，故 $n^{+} \in B$。
+  \end{itemize}
+
+  由归纳原理，$B = \omega$。这意味着对任意 $n$，要么 $n = 0$，要么 $0 \in n$——即 $0$ 可与一切自然数比较。
+
+  \textbf{第二步：归纳步——从 $m$ 到 $m^{+}$ 的可比性。}
+
+  固定任意 $n \in \omega$，令
+  \[
+    A_n = \{ m \in \omega : m \in n \lor m = n \lor n \in m \}
+  \]
+  即 $A_n$ 中的 $m$ 都是与 $n$ 可比的。
+
+  由第一步，$0 \in A_n$（因为 $0 \in n$ 或 $0 = n$）。
+
+  设 $m \in A_n$，即 $m \in n \lor m = n \lor n \in m$。分三种情形讨论：
+
+  \begin{enumerate}[label=情形 \arabic*:,leftmargin=*]
+    \item \textbf{$m \in n$：} 由引理 \ref{lem:succ-mono}，$m^{+} \in n^{+}$。而 $n^{+} = n \cup \{n\}$，故 $m^{+} \in n$ 或 $m^{+} = n$。无论如何 $m^{+}$ 与 $n$ 可比，故 $m^{+} \in A_n$。
+    \item \textbf{$m = n$：} 则 $m^{+} = n^{+}$，有 $n \in n^{+} = m^{+}$，故 $m^{+} \in A_n$。
+    \item \textbf{$n \in m$：} 则 $n \in m \in m^{+}$，由传递性 $n \in m^{+}$，故 $m^{+} \in A_n$。
+  \end{enumerate}
+
+  无论哪种情形，$m^{+} \in A_n$ 均成立。
+
+  由归纳原理，$A_n = \omega$。由 $n$ 的任意性，三歧性得证。\hfill $\square$
+\end{proof}
+
+\begin{corollary}[后继与序的关系]
+  \label{cor:succ-order}
+  对任意自然数 $m, n$，
+  \[
+    n < m \iff n^{+} \leq m
+  \]
+  换言之，$n \in m$ 当且仅当 $n^{+} \subseteq m$（因为 $n^{+} \leq m$ 等价于 $n^{+} \in m \lor n^{+} = m$）。
+\end{corollary}
+
+\begin{proof}
+  （$\Rightarrow$）设 $n \in m$。由引理 \ref{lem:succ-mono}，$n^{+} \in m^{+} = m \cup \{m\}$。故 $n^{+} \in m$ 或 $n^{+} = m$，即 $n^{+} \leq m$。
+
+  （$\Leftarrow$）设 $n^{+} \leq m$，即 $n^{+} \in m$ 或 $n^{+} = m$。无论哪种情形，$n \in n^{+} \subseteq m$（若 $n^{+} \in m$，由 $m$ 是传递集知 $n^{+} \subseteq m$；若 $n^{+} = m$ 则 $n \in m$ 显然）。故 $n \in m$，即 $n < m$。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{三歧性的深远意义}\par
+  三歧性确立了 $(\omega, \in)$ 是一个\textbf{全序集}（totally ordered set）。结合后续的良序性质（$\omega$ 的每个非空子集都有 $\in$-最小元），$(\omega, \in)$ 实际上是一个\textbf{良序集}（well-ordered set）。这正是序数（ordinal numbers）理论的起点——事实上，序数的标准定义正是"传递的且被 $\in$ 良序的集合"。$\omega$ 自己就是最小的无穷序数，也是所有有限序数的集合。
+
+  从这个角度看，我们之前做的所有工作——定义传递集、证明三歧性——都是在为序数理论铺路。这反映出数学中常见的"螺旋式上升"：我们为理解自然数而建立的工具，最终会引导我们超越自然数本身。
+\end{explorebox}
+
+% ============================================================
+%               第四部分：递归原理与自然数运算
+% ============================================================
+
+\section{递归原理与自然数运算}
+
+有了自然数集合 $\omega$ 和归纳原理，我们可以着手定义加法和乘法。但是，要确保递归定义的合法性（即确实存在满足递推关系的唯一函数），我们需要一条关键的元定理——\textbf{Dedekind 递归原理}。
+
+\subsection{Dedekind 递归原理}
+
+\begin{axiombox}[Dedekind 递归原理]
+  设 $A$ 是任意集合，$a \in A$，$g: A \to A$ 是函数。则存在\textbf{唯一}的函数 $f: \omega \to A$ 满足：
+  \[
+    \begin{cases}
+      f(0) = a, \\[4pt]
+      f(n^{+}) = g(f(n)), \quad \forall n \in \omega.
+    \end{cases}
+  \]
+\end{axiombox}
+
+\begin{importantbox}
+  \textbf{递归原理的意义：} 它告诉我们，"用 $f(0)=a$，$f(n^{+})=g(f(n))$ 来定义 $f$"这种递归定义方式是\textbf{合法的}——确实存在且唯一存在这样一个函数。没有这条原理，我们对加法、乘法的"定义"就只是空洞的符号书写。
+\end{importantbox}
+
+\begin{proof}[证明概要]
+  证明思路精巧而深刻：我们不试图"一次性"写出 $f$，而是收集所有满足递归条件的"部分片段"，再将这些片段拼接成完整的函数。
+
+  \textbf{第一步：定义"可接受函数"。}
+
+  称一个部分函数 $v$（$\text{dom}(v) \subseteq \omega,\; \text{ran}(v) \subseteq A$）为\textbf{可接受的}，若它满足：
+  \begin{itemize}
+    \item 若 $0 \in \text{dom}(v)$，则 $v(0) = a$；
+    \item 若 $n^{+} \in \text{dom}(v)$，则 $n \in \text{dom}(v)$ 且 $v(n^{+}) = g(v(n))$。
+  \end{itemize}
+
+  直观上，可接受函数就是那些"只要定义了某处，就必须按递归规则正确计算"的片段。特别地，任何可接受函数的定义域都是 $\omega$ 的一个\textbf{前段}（即要么是 $\omega$ 本身，要么是某个 $n$ 的所有前驱的集合）。
+
+  \textbf{第二步：收集所有可接受函数。}
+
+  令 $\mathcal{F}$ 为所有可接受函数的集合（由分离公理，这是合法的——所有函数都是 $\omega \times A$ 的某个子集）。
+
+  \textbf{第三步：证明兼容性——无冲突。}
+
+  断言：任意 $v_1, v_2 \in \mathcal{F}$ 在其公共定义域上的取值完全一致。
+
+  用归纳法证明：设 $M = \{ n \in \omega : \text{若 } n \in \text{dom}(v_1) \cap \text{dom}(v_2), \text{ 则 } v_1(n) = v_2(n) \}$。
+  \begin{itemize}
+    \item $0 \in M$：若 $0$ 在公共定义域内，则 $v_1(0) = a = v_2(0)$。
+    \item 若 $n \in M$ 且 $n^{+}$ 在公共定义域内：则由可接受性，$n$ 也在公共定义域内。由归纳假设 $v_1(n) = v_2(n)$，故 $v_1(n^{+}) = g(v_1(n)) = g(v_2(n)) = v_2(n^{+})$。
+  \end{itemize}
+  由归纳原理，$M = \omega$，兼容性得证。
+
+  \textbf{第四步：拼接。}
+
+  令 $f = \bigcup \mathcal{F}$（所有可接受函数的并）。由兼容性，$f$ 是一个函数（同一输入不会对应多个输出）。可验证 $f$ 自身也是可接受的。
+
+  \textbf{第五步：$f$ 是全域函数。}
+
+  用归纳法证明 $\text{dom}(f) = \omega$：
+  \begin{itemize}
+    \item $0 \in \text{dom}(f)$：构造 $v_0 = \{(0, a)\}$。这是可接受的（前提空洞真，结论成立），故 $v_0 \in \mathcal{F}$，从而 $(0, a) \in f$。
+    \item 若 $n \in \text{dom}(f)$，则存在某个 $v \in \mathcal{F}$ 使 $n \in \text{dom}(v)$。构造 $v' = v \cup \{(n^{+}, g(v(n)))\}$。可验证 $v'$ 仍然是可接受的，故 $v' \in \mathcal{F}$，从而 $n^{+} \in \text{dom}(f)$。
+  \end{itemize}
+  由归纳原理，$\text{dom}(f) = \omega$。
+
+  \textbf{第六步：唯一性。}
+
+  若 $f_1, f_2$ 均满足递归条件，则用归纳法直接证明 $\forall n \in \omega,\; f_1(n) = f_2(n)$。
+
+  综上，满足递归条件的总函数存在且唯一。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{递归原理的哲学意蕴}\par
+  Dedekind 递归原理的证明使用的是一种经典模式——"用一切片段拼出整体"。这一思想在数学和计算机科学中都有深远影响：
+  \begin{itemize}
+    \item 在域论中，代数闭包的存在性证明使用了类似的"不断添加根，取并"的策略。
+    \item 在序数理论中，超限递归原理（Transfinite Recursion）将这一思想推广到了任意序数上。
+    \item 在计算机科学中，递归定义和不动点语义的建立，本质上也是沿着这一思路。
+  \end{itemize}
+  理解递归原理不仅是为了定义加法——更重要的，是理解"递归定义"为何是一种合法的构造手段，而不仅仅是一种描述性的约定。
+\end{explorebox}
+
+\begin{remark}
+  \textbf{为什么递归原理的证明如此复杂？} 初学者可能会困惑：递归定义"显然"是合法的，为何需要如此繁复的论证？答案在于公理化的严格性要求。在朴素集合论中，我们直接说"令 $f$ 由 $f(0)=a, f(n^{+})=g(f(n))$ 定义"——这听起来很自然，但严格来说，这是在假定我们无需证明就能写出一个无限映射的完整定义。\ZFC{} 不容许这种跳跃：每一个函数的存在都必须由公理保证。递归原理正是填补这条逻辑裂缝的桥梁。
+\end{remark}
+
+\subsection{自然数的加法}
+
+有了递归原理，加法的定义水到渠成。其动机很朴素：$m$ 加 $n$ 就是对 $m$ 重复 $n$ 次后继操作。
+
+\begin{definition}[加法]
+  对每个固定的 $m \in \omega$，取 $A = \omega$，$a = m$，$g(x) = x^{+}$。由递归原理，存在唯一的函数 $f_m: \omega \to \omega$ 满足：
+  \[
+    \begin{cases}
+      f_m(0) = m, \\[4pt]
+      f_m(n^{+}) = (f_m(n))^{+}.
+    \end{cases}
+  \]
+  定义 $m + n \defeq f_m(n)$，称为 $m$ 与 $n$ 的\textbf{加法}。
+
+  换句话说，加法就是对第一个参数累加后继：
+  \[
+    m + 0 = m,\qquad m + 1 = m^{+},\qquad m + 2 = m^{++},\quad \dots
+  \]
+\end{definition}
+
+\begin{proposition}[加法的基本性质]
+  对任意 $m, n, k \in \omega$：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{结合律}：$(m + n) + k = m + (n + k)$
+    \item \textbf{交换律}：$m + n = n + m$
+    \item \textbf{消去律}：$m + k = n + k \implies m = n$
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明概要]
+  三条性质都可以使用归纳原理证明。交换律的证明需要先证两个引理：$0 + n = n$ 和 $m^{+} + n = (m + n)^{+}$（均对 $n$ 归纳）。然后对 $n$ 归纳证明 $m + n = n + m$。
+\end{proof}
+
+\begin{remark}
+  减法不是 $\omega$ 上的全运算——它在自然数上并非总可施行。严格来说，我们定义的是加法的消去律：若存在 $x$ 使 $m + x = n$（此时 $m \leq n$），则这个 $x$ 是唯一的，记为 $n - m$。
+\end{remark}
+
+\subsection{自然数的乘法}
+
+乘法的动机同样直观：$m \times n$ 就是将 $m$ 累加 $n$ 次。
+
+\begin{definition}[乘法]
+  对每个固定的 $m \in \omega$，取 $A = \omega$，$a = 0$，$g_m(x) = m + x$。由递归原理，存在唯一的函数 $f_m: \omega \to \omega$ 满足：
+  \[
+    \begin{cases}
+      f_m(0) = 0, \\[4pt]
+      f_m(n^{+}) = g_m(f_m(n)) = f_m(n) + m.
+    \end{cases}
+  \]
+  定义 $m \times n \defeq f_m(n)$，称为 $m$ 与 $n$ 的\textbf{乘法}。
+\end{definition}
+
+\begin{proposition}[乘法的基本性质]
+  对任意 $m, n, k \in \omega$：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{结合律}：$(m \times n) \times k = m \times (n \times k)$
+    \item \textbf{交换律}：$m \times n = n \times m$
+    \item \textbf{分配律}：$m \times (n + k) = m \times n + m \times k$
+    \item \textbf{消去律}：若 $m \neq 0$ 且 $m \times k = m \times n$，则 $k = n$
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明概要]
+  与加法类似，全部使用归纳原理。分配律的证明（对 $k$ 归纳）最为典型地展示了"递归定义 + 归纳法"的力量。
+\end{proof}
+
+\subsection{从自然数到有理数：可列无穷大}
+
+自然数的除法（精确除法，而非带余除法）需要引入分数——这引导我们构造有理数集 $\mathbb{Q}$。这一构造过程虽然超出本讲的核心范围，但有一个集合论性质值得我们在此指出：
+
+\begin{theorem}[$\omega$ 与 $\mathbb{Q}$ 等势]
+  自然数集 $\omega$ 与有理数集 $\mathbb{Q}$ 之间存在双射，即 $|\omega| = |\mathbb{Q}|$。我们说 $\mathbb{Q}$ 是\textbf{可列无穷大}（countably infinite）。
+\end{theorem}
+
+\begin{proof}[证明思想]
+  Cantor 的经典对角线枚举法：将所有正有理数排列成如下的无穷矩阵，分子为行号，分母为列号：
+  \[
+    \begin{array}{ccccc}
+      \frac{1}{1} & \frac{1}{2} \to \frac{1}{3} & \frac{1}{4} \to \cdots \\[4pt]
+      \downarrow & \nearrow & \swarrow & \nearrow \\
+      \frac{2}{1} & \frac{2}{2} & \frac{2}{3} & \frac{2}{4} & \cdots \\[4pt]
+      \downarrow & \swarrow & \nearrow & \swarrow \\
+      \frac{3}{1} & \frac{3}{2} & \frac{3}{3} & \frac{3}{4} & \cdots \\[4pt]
+      \vdots & \vdots & \vdots & \vdots & \ddots
+    \end{array}
+  \]
+  沿对角线方向依次走过（跳过可约分的重复项），将每个遇到的既约分数与一个自然数对应。再将此对应扩展到全体有理数（负有理数和零）。这样我们就用自然数为所有有理数编了号——\textbf{可以一一列举出来的无穷大就和 $\omega$ 等势}。
+\end{proof}
+
+\begin{explorebox}
+  \textbf{可列无穷大——这个名字的来历}\par
+  "可列"意味着"可以排成一个序列，被自然数一一枚举"。Cantor 在 1874 年证明了 $\mathbb{Q}$ 是可列的，但在同一年，他用著名的对角线论证证明了 $\mathbb{R}$（实数集）是\textbf{不可列的}。这是人类思想史上一个石破天惊的时刻——Cantor 发现：\textbf{并非所有无穷大都相同！} 存在不同"大小"的无穷。这一发现遭到了当时许多数学权威（包括 Kronecker）的激烈反对，Cantor 本人也因持续的精神压力和学术孤立而多次住院。然而今天，他的理论已经成为整个数学的基础语言。
+
+  我们将在后续章节中深入学习等势（equipotence）与基数（cardinality）的严格定义，以及 Cantor-Bernstein 定理等核心结论。
+\end{explorebox}
+
+% ============================================================
+%                 第五部分：总结与展望
+% ============================================================
+
+\section{总结与展望}
+
+\subsection{从公理到算术：一个完整的图景}
+
+让我们回顾本讲所走过的逻辑链：
+
+\begin{tcolorbox}[colback=boxbg,colframe=axiomcolor!60,coltext=black,coltitle=black,title=\textbf{自然数构造全景图},fonttitle=\bfseries]
+\begin{center}
+\begin{tikzcd}[column sep=small]
+  \text{无穷公理} \arrow[r] & \text{归纳集存在} \arrow[r] & \omega \arrow[r] &
+  \text{归纳原理} \arrow[r] & \text{Peano 五公理} \\
+  & \text{传递集} \arrow[r] & \text{三歧性} \arrow[r] &
+  (\omega, \in) \text{ 是全序集} \arrow[r] & \text{递归原理} \arrow[r] & \text{加法 \& 乘法}
+\end{tikzcd}
+\end{center}
+\end{tcolorbox}
+
+这条逻辑链完美地展示了公理化方法的威力：仅从九条集合论公理出发，我们一步步构造出自然数、证明其序性质、定义其算术运算——而我们通常认为"天赋"的自然数，不过是更深层公理的逻辑推论。
+
+\begin{explorebox}
+  \textbf{自然数的"定义"究竟是什么？}\par
+  在数学史上，关于"什么是自然数"的争论持续了两千多年。Frege 试图将 $2$ 定义为"所有二元集合的等价类"（这导致了罗素悖论）。Dedekind 和 Peano 选择了公理化的进路：不再追问"数是什么"，而是限定"数遵守什么规则"。Zermelo 和 von Neumann 则在集合论中给出了具体的构造。
+
+  今天，绝大多数数学家接受 \ZFC{} 中 von Neumann 序数的构造作为自然数的标准定义。但一个更深层的哲学问题仍然悬而未决：既然 $\ZF{}$ 本身的一致性无法在 $\ZF{}$ 内证明，我们对自然数"存在"的信心究竟来自何处？
+\end{explorebox}
+
+\subsection{后续学习方向}
+
+\begin{itemize}
+  \item \textbf{序数与超限归纳}：将自然数的构造推广到超限序数，研究超限归纳法和超限递归。$\omega$ 之上的序数世界——$\omega+1, \omega+\omega, \omega^{2}, \dots, \varepsilon_{0}, \dots$——远超直观想象。
+  \item \textbf{基数算术}：在等势关系下定义基数（cardinal numbers），研究 $\aleph_{0}, \aleph_{1}, \dots$ 的算术与连续统假设。
+  \item \textbf{Peano 算术的局限}：G\"odel 不完全性定理告诉我们，任何包含 Peano 算术的一致的形式系统都无法证明自身的无矛盾性。在 \PA{} 中，存在"真但不可证"的命题——这是 20 世纪逻辑学最重要的发现之一。
+  \item \textbf{非标准模型}：紧致性定理保证 Peano 算术有非标准模型——存在包含"无穷大自然数"的模型。这些模型在模型论和 Ramsey 组合数学中扮演着出人意料的角色。
+\end{itemize}
+
+\begin{historybox}
+  \textbf{数学的确定性之梦}\par
+  20 世纪初，Hilbert 提出了著名的"Hilbert 纲领"——他希望找到一个完备的、一致的公理体系，使得所有数学真理都可以在其中机械地推导出来。这一梦想在 1931 年被 G\"odel 的不完全性定理击碎：任何足以表达算术的一致形式系统，都必然包含不可判定的命题。
+
+  更令人震撼的是，G\"odel 的第二不完全性定理表明：\ZFC{}（如果它是一致的）\textbf{无法证明自身的一致性}。也就是说，我们永远无法在 \ZFC{} 内部获得"集合论没有矛盾"的绝对保证。然而，数学家们依然在 \ZFC{} 的框架下安心工作——这不仅是对公理体系的信任，更是因为：即便存在理论上的不确定性，\ZFC{} 在过去一个世纪的实践中已经证明了自己的稳健与强大。
+\end{historybox}
+
+% ============================================================
+%                        习题
+% ============================================================
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+
+\begin{enumerate}[leftmargin=*]
+
+  \item \textbf{（归纳集的基本性质）} 证明：任意多个归纳集的交集仍然是归纳集。由此说明 $\omega$ 的定义是良定义的。
+
+  \item \textbf{（传递集的验证）}
+  \begin{enumerate}
+    \item 验证 $3 = \{0, 1, 2\}$ 是传递集，请写出其各个元素的元素，并确认它们都属于 $3$。
+    \item 构造一个既不是传递集也不是归纳集的集合。再构造一个既是传递集又是归纳集的集合（$\omega$ 除外）。
+  \end{enumerate}
+
+  \item \textbf{（归纳原理的应用）} 使用 \ZFC{} 中的归纳原理，证明以下命题：
+  \begin{enumerate}
+    \item $0$ 是唯一的没有前驱的自然数。（提示：若 $n \neq 0$，证明 $n$ 有前驱。）
+    \item 对任意 $n \in \omega$，$n \notin n$。（提示：使用定理 \ref{thm:natural-transitive} 和正则公理。）
+  \end{enumerate}
+
+  \item \textbf{（三歧性的直接验证）} 用手工验证三歧性对 $0, 1, 2, 3$ 之间的每一对自然数成立。写出每一对的 $\in$ 关系（例如 $0 \in 3$ 等）。
+
+  \item \textbf{（引理的验证）} 取 $n=2, m=3$，验证引理 \ref{lem:succ-mono}：$2 \in 3 \implies 2^{+} \in 3^{+}$。写出每一步的集合展开。
+
+  \item \textbf{（加法的归纳练习）}
+  \begin{enumerate}
+    \item 使用加法的递归定义，计算 $2 + 3$（即一步步展开 $f_2(0), f_2(1), f_2(2), f_2(3)$）。
+    \item 证明引理 $0 + n = n$（对 $n$ 归纳）。
+    \item 证明引理 $m^{+} + n = (m + n)^{+}$（对 $n$ 归纳）。
+    \item 利用上述引理，证明加法的交换律 $m + n = n + m$。
+  \end{enumerate}
+
+  \item \textbf{（乘法的递归计算）} 使用乘法的递归定义，计算 $3 \times 2$。每一步都需要写出 $f_3(0), f_3(1), f_3(2)$ 的值。
+
+  \item \textbf{（递归原理的思考）}
+  \begin{enumerate}
+    \item 在递归原理的证明中，我们为什么需要先构造"可接受函数"的集族 $\mathcal{F}$，而不是直接定义 $f$？
+    \item 解释：若只定义 $f(0)=a$ 和 $f(n^{+})=g(f(n))$，而不借助递归原理的证明，会出现什么逻辑问题？
+  \end{enumerate}
+
+  \item \textbf{（传递集与序的深入）} 设 $n, m, k \in \omega$，证明：
+  \begin{enumerate}
+    \item 若 $n \leq m$ 且 $m \leq n$，则 $n = m$。（序的反对称性）
+    \item 若 $n \leq m$ 且 $m \leq k$，则 $n \leq k$。（序的传递性）
+  \end{enumerate}
+
+  \item \textbf{（综合题：$\omega$ 的良序性）} 设 $S \subseteq \omega$ 且 $S \neq \varnothing$。证明 $S$ 中有最小元素。\\
+  \textit{提示：若 $S$ 无最小元，考虑集合 $A = \{n \in \omega : \forall m \leq n \; (m \notin S)\}$，证明 $A$ 是归纳集，从而 $A = \omega$，与 $S \neq \varnothing$ 矛盾。}
+
+\end{enumerate}
+
+% ============================================================
+%                    进一步阅读
+% ============================================================
+
+\section*{进一步阅读}
+\addcontentsline{toc}{section}{进一步阅读}
+
+\begin{enumerate}[leftmargin=*]
+  \item Halmos, P. R. \textit{Naive Set Theory}. Springer, 1974. （第 11--12 章对自然数构造的经典叙述）
+  \item Enderton, H. B. \textit{Elements of Set Theory}. Academic Press, 1977. （第 4 章：自然数的严格构造）
+  \item Jech, T. \textit{Set Theory}. 3rd ed., Springer, 2002. （第 1 章序数部分，进阶参考）
+  \item Potter, M. \textit{Set Theory and Its Philosophy}. Oxford University Press, 2004. （第 6 章从哲学视角审视自然数的定义）
+  \item Dedekind, R. \textit{Was sind und was sollen die Zahlen?}（《数是什么，数应是什么》, 1888）. （递归原理的原始文献，值得一读）
+  \item Smullyan, R. M. \textit{G\"odel's Incompleteness Theorems}. Oxford University Press, 1992. （对不完全性定理的清晰导论）
+\end{enumerate}
+
+\end{document}

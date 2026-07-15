@@ -1,0 +1,1168 @@
+% !TEX program = xelatex
+% 基数讲义
+% 从对等到基数：集合"大小"的精确度量
+
+\documentclass[11pt,a4paper]{ctexart}
+
+% ==================== 数学与符号包 ====================
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{mathrsfs}           % \mathscr 字体
+
+% ==================== 版面与样式 ====================
+\usepackage[a4paper,margin=2.5cm,top=2cm,bottom=2.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage[skins]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage[x11names]{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage{etoolbox}
+
+% ==================== 颜色定义 ====================
+\definecolor{axiomcolor}{RGB}{25,118,210}
+\definecolor{theoremcolor}{RGB}{56,142,60}
+\definecolor{examplecolor}{RGB}{211,47,47}
+\definecolor{notecolor}{RGB}{255,143,0}
+\definecolor{proofcolor}{RGB}{94,53,177}
+\definecolor{remarkcolor}{RGB}{0,131,143}
+\definecolor{backgroundcolor}{RGB}{248,249,250}
+\definecolor{boxbg}{RGB}{245,245,252}
+
+% ==================== 定理环境 ====================
+\newtheoremstyle{mystyle}%
+  {6pt}% 上方间距
+  {6pt}% 下方间距
+  {\itshape}% 正文字体
+  {0pt}% 缩进
+  {\bfseries\color{theoremcolor}}% 标题字体
+  {.}% 标题后标点
+  {5pt}% 标题后间距
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}% 标题格式
+
+\theoremstyle{mystyle}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{example}[theorem]{例}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+\newtheorem*{exploration}{探索}
+
+% ==================== tcolorbox 盒子 ====================
+\newtcolorbox{axiombox}[1][]{
+  colback=axiomcolor!5,
+  colframe=axiomcolor!60,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={#1},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=axiomcolor!10,colframe=axiomcolor!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{importantbox}{
+  colback=red!5,
+  colframe=red!60,
+  coltext=black,
+  coltitle=red!80!black,
+  fonttitle=\bfseries,
+  title={! 重要},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=red!10,colframe=red!60,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{explorebox}{
+  colback=remarkcolor!5,
+  colframe=remarkcolor!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={启发性探索},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=remarkcolor!10,colframe=remarkcolor!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+\newtcolorbox{historybox}{
+  colback=orange!5,
+  colframe=orange!50,
+  coltext=black,
+  coltitle=black,
+  fonttitle=\bfseries,
+  title={历史注记},
+  enhanced,
+  attach boxed title to top left={xshift=5mm,yshift=-2mm},
+  boxed title style={colback=orange!10,colframe=orange!50,coltext=black},
+  sharp corners,
+  before skip=12pt,
+  after skip=12pt
+}
+
+% ==================== 页眉页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray!70}基数讲义}
+\fancyhead[R]{\small\color{gray!70}\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==================== 标题格式 ====================
+\titleformat{\section}[hang]
+  {\LARGE\bfseries\color{axiomcolor}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}[hang]
+  {\Large\bfseries\color{axiomcolor!80}}
+  {\thesubsection}{1em}{}
+
+% ==================== 自定义命令 ====================
+\newcommand{\ZFC}{\textsf{ZFC}}
+\newcommand{\ZF}{\textsf{ZF}}
+\newcommand{\defeq}{\overset{\mathrm{def}}{=}}
+\newcommand{\powerset}{\mathscr{P}}
+\newcommand{\card}{\mathrm{card}}
+\newcommand{\alephsym}{\aleph}
+\newcommand{\cc}{\mathfrak{c}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+% ==================== 文档信息 ====================
+\title{
+  \vspace{3cm}
+  {\Huge\bfseries 基数}\\[0.5cm]
+  {\Large 从对等到基数——集合"大小"的精确度量}\\[1cm]
+  {\normalsize 对等 $\to$ 受制 $\to$ Cantor 定理 $\to$ Schr\"oder-Bernstein $\to$ 基数 $\to$ $\alephsym$ 数与连续统}
+  \vspace{2cm}
+}
+\author{}
+\date{\today}
+\newcommand{\subtitle}{集合的势与基数理论}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\vfill
+\begin{center}
+  \itshape\large
+  ``无穷之间也有大小之分——Cantor 的基数理论是数学思想史上最勇敢的飞跃之一。''\\[0.3cm]
+  \rmfamily --- David Hilbert
+\end{center}
+
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+% ============================================================
+%      第一部分：基数与序数——两种不同的"大小"
+% ============================================================
+
+\section{基数与序数——两种不同的"大小"}
+
+在前一讲中，我们深入研究了序数——良序集的"序型"。序数通过\textbf{保序同构}来比较良序集的长短：$\alpha<\beta$ 意味着 $\alpha$ 序同构于 $\beta$ 的某个真前段。然而，序数对集合的比较是"过度敏感"的——两个集合可能在序结构上不同，但直觉上却拥有"同样多"的元素。
+
+\begin{importantbox}
+  \textbf{基数与序数的本质区别：}
+  \begin{itemize}
+    \item \textbf{序数} 要求\textbf{保序双射}（保序同构），因此对元素的排列顺序敏感。
+    \item \textbf{基数} 只要求\textbf{普通双射}（一一对应），与元素的排列顺序无关。
+  \end{itemize}
+\end{importantbox}
+
+一个经典的例子最能说明这一区别：
+\[
+\omega + 1 \neq \omega \quad \text{（作为序数）},\qquad
+|\omega + 1| = |\omega| = \alephsym_{0} \quad \text{（作为基数）}.
+\]
+作为序数，$\omega+1$ 有最大元而 $\omega$ 没有，因此它们不序同构。但作为基数，我们只关心"元素的数量"——而这两个集合之间显然存在一一对应（将 $\omega+1$ 的最大元 $\omega$ 映射到 $0$，其余元素向后顺延一位即可）。
+
+\begin{remark}
+  简而言之：\textbf{序数是给集合"编号"的工具，而基数是给集合"计数"的工具。} 编号关心顺序，计数只关心多少。这正是本章全部内容的核心出发点。
+\end{remark}
+
+\begin{explorebox}
+  \textbf{历史的先来后到}\par
+  有趣的是，Cantor 在历史上是先发现了基数理论（1874年关于实数不可数的证明），而后才发展了序数理论。基数的直观——"两个集合是否有一一对应"——比序数更为朴素，因此也更早被数学家们接受。但严格定义基数却需要序数作为工具（每个基数被定义为与它等势的最小序数），因此我们的学习顺序与历史顺序恰好相反：先学序数，再用序数定义基数。
+\end{explorebox}
+
+% ============================================================
+%      第二部分：对等与受制——基数比较的基础
+% ============================================================
+
+\section{对等与受制——基数比较的两块基石}
+
+序数用保序同构建立等价类，基数则用普通双射建立等价类。本节定义两个核心关系：对等（等势）和受制（势的小于等于）。
+
+\subsection{对等关系}
+
+\begin{definition}[对等]
+  对于集合 $A,B$，如果存在一个双射 $f: A \to B$，则称集合 $A$ 与 $B$ \textbf{对等}，也叫\textbf{等势}，记作 $A \sim B$。
+\end{definition}
+
+\begin{proposition}[对等是等价关系]
+  对等关系 $\sim$ 满足以下三条性质：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{自反性}：$A \sim A$（恒等映射是双射）；
+    \item \textbf{对称性}：$A \sim B \implies B \sim A$（双射的逆映射仍是双射）；
+    \item \textbf{传递性}：$A \sim B \land B \sim C \implies A \sim C$（双射的复合仍是双射）。
+  \end{enumerate}
+\end{proposition}
+
+因此，所有集合按对等关系被划分为\textbf{等价类}——每个等价类中的集合具有"相同数量的元素"。基数正是这些等价类的"标准代表元"。
+
+对等关系最重要的应用之一，是它给出了区分有限集与无限集的一个精确判据——戴德金（Dedekind）的定义。
+
+\begin{definition}[戴德金有限与戴德金无限]
+  设 $X$ 为任意集合。
+  \begin{itemize}
+    \item 若 $X$ 与自己的某个真子集对等，则称 $X$ 为\textbf{戴德金无限}（Dedekind-infinite）。
+    \item 若 $X$ 不与自己的任何真子集对等，则称 $X$ 为\textbf{戴德金有限}（Dedekind-finite）。
+  \end{itemize}
+\end{definition}
+
+直观上，戴德金无限刻画了无穷集合的"反直觉"特征：你可以从中移除一些元素，剩下的部分仍然与原来"一样多"。希尔伯特旅馆的故事正是这一现象的生动写照。
+
+\begin{example}[希尔伯特无穷旅馆]
+  设想一家拥有可数无穷多个房间的旅馆，所有房间均已住满。这时来了一位新客人，旅馆经理只需请 $1$ 号房的客人移到 $2$ 号房，$2$ 号房的客人移到 $3$ 号房，以此类推（$n \mapsto n+1$）。于是 $1$ 号房空出，新客人顺利入住——新来的客人被"吸收"了。
+
+  这个映射 $f(n) = n+1$ 正是 $\N$ 与 $\N \setminus \{0\}$ 之间的双射，说明了\textbf{自然数集是戴德金无限的}。
+\end{example}
+
+\begin{theorem}[戴德金无限 $\iff$ 存在可数无限子集]
+  \label{thm:dedekind-iff-countable}
+  在 \ZFC{} 中，$X$ 是戴德金无限当且仅当 $X$ 包含一个与 $\N$ 对等的子集。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 充分性比较直接——如果 $X$ 已经包含了一个可数子集，我们可以在这个子集内部"平移"（像希尔伯特旅馆那样），而在其余部分上用恒等映射，从而构造出 $X$ 到其真子集的双射。必要性的实质挑战在于：如何从一个任意无穷集合中"抽取"出一个可数子集？这需要反复从 $X$ 中选取不同的元素，其形式化依赖于选择公理。
+
+  \textbf{充分性（$\Leftarrow$）：} 设 $X$ 包含一个与 $\N$ 对等的子集 $B = \{a_{0}, a_{1}, a_{2}, \dots\}$。定义映射 $g: X \to X \setminus \{a_{0}\}$ 如下：
+  \[
+  g(x) = \begin{cases}
+    a_{i+1}, & \text{若 } x = a_{i} \in B,\\
+    x, & \text{若 } x \notin B.
+  \end{cases}
+  \]
+  则 $g$ 是双射（在 $B$ 内部"平移"一位，外部保持恒等），因此 $X \sim X \setminus \{a_{0}\} \subsetneq X$，$X$ 是戴德金无限的。
+
+  \textbf{必要性（$\Rightarrow$）：} 设 $X$ 是戴德金无限，即存在双射 $f: X \to Y$ 其中 $Y \subsetneq X$。取 $a_{0} \in X \setminus Y$（$a_{0}$ 是不在 $f$ 的像中的那个"多出来的"元素）。
+
+  用选择公理，递归定义序列 $\{a_{n}\}_{n \in \N}$：
+  \[
+  a_{0} \in X \setminus f[X],\qquad a_{n+1} = f(a_{n}) \text{ 对所有 } n \in \N.
+  \]
+
+  断言 $\{a_{n}\}_{n \in \N}$ 中的元素两两不同。若 $a_{m} = a_{n}$ 且 $m < n$，由 $f$ 的单射性不断回推，可得 $a_{0} = a_{n-m} = f(a_{n-m-1}) \in f[X]$，与 $a_{0} \notin f[X]$ 矛盾。因此该序列构成了 $X$ 中与 $\N$ 对等的子集。\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+  在 \ZF{}（不加选择公理）中，"戴德金无限 $\Rightarrow$ 包含可数子集"这一方向\textbf{需要选择公理}。事实上，在仅使用 \ZF{} 时，可以构造出戴德金无限但不包含可数子集的集合的模型（Feferman, 1965）。因此，在本课程默认的 \ZFC{} 框架下两者等价，但严格区分二者在集合论基础研究中仍有重要意义。
+\end{importantbox}
+
+\subsection{受制关系}
+
+\begin{definition}[受制]
+  如果存在单射 $f: A \to B$，则称 $A$ \textbf{受制于} $B$，记作 $A \preceq B$。进一步：
+  \[
+  A \prec B \;\defeq\; A \preceq B \;\land\; A \nsim B,
+  \]
+  读作"$A$ 严格受制于 $B$"或"$A$ 的基数严格小于 $B$ 的基数"。
+\end{definition}
+
+\begin{proposition}[受制的基本性质]
+  \label{prop:preceq-properties}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{自反性}：$A \preceq A$（恒等映射是单射）；
+    \item \textbf{传递性}：$A \preceq B \land B \preceq C \implies A \preceq C$（单射的复合仍是单射）；
+    \item \textbf{非对称性}：受制关系不是全序——存在不可比较的集合吗？\textit{答案在 Schr\"oder-Bernstein 定理之后揭晓：在 \ZFC{} 中任意两个集合的基数可以比较（这等价于选择公理），但仅靠 $\preceq$ 本身不足以建立全序。}
+  \end{enumerate}
+\end{proposition}
+
+% ============================================================
+%      第三部分：有限集与无限集的严格划分
+% ============================================================
+
+\section{有限集与无限集的严格划分}
+
+在明确了"对等"和"受制"这两个基本关系之后，我们可以严格地区分有限集与无限集。
+
+\subsection{有限集的两种等价定义}
+
+\begin{definition}[有限集]
+  集合 $X$ 称为\textbf{有限集}，如果以下等价条件之一成立：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $X$ 与某个自然数 $n \in \omega$ 对等（即 $X \sim n$）；
+    \item $X$ 是戴德金有限的（$X$ 不与自己的任何真子集对等）。
+  \end{enumerate}
+  这两种定义在 \ZFC{} 中等价（由定理 \ref{thm:dedekind-iff-countable} 可导出），但在 \ZF{} 中可能不等价。本课程默认采用定义 (1)，因为它直接关联到自然数这一构造。
+\end{definition}
+
+\begin{definition}[无限集]
+  不是有限集的集合称为\textbf{无限集}。即：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $X$ 不与任何自然数 $n \in \omega$ 对等；
+    \item （在 \ZFC{} 中等价地）$X$ 可以与自己的某个真子集对等（戴德金无限）。
+  \end{enumerate}
+\end{definition}
+
+\subsection{有限集的基本性质}
+
+以下性质直观上显而易见，其证明使用数学归纳法即可完成。在此列出而不逐条详证，留作读者的练习。
+
+\begin{proposition}[有限集的性质]
+  \label{prop:finite-properties}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{基数的唯一性}：与有限集 $X$ 对等的自然数是唯一的，记作 $|X|$，称为 $X$ 的\textbf{基数}（也是 $X$ 的元素个数）。
+    \item \textbf{子集的有限性}：有限集的任意子集都是有限集。
+    \item \textbf{封闭性}：有限个有限集的交、并和笛卡尔积都是有限集。
+    \item \textbf{无真子集对等}：有限集不能与其真子集对等（即有限集 $\iff$ 戴德金有限）。
+    \item \textbf{幂集的基数}：若 $|A| = n$，则 $|\powerset(A)| = 2^{n}$。
+    \item \textbf{鸽巢原理}：若 $|A| = n$，$|B| = m$ 且 $n > m$，则不存在从 $A$ 到 $B$ 的单射。等价地，任何从 $n$ 个元素到 $m$ 个元素（$m<n$）的映射必有某两个元素被映到同一个值。
+  \end{enumerate}
+\end{proposition}
+
+\subsection{无限集的"反直觉"性质}
+
+无限集展现出与有限集截然不同的行为。最核心的事实是：
+
+\begin{theorem}[自然数集是最小的无限集]
+  \label{thm:omega-smallest-infinite}
+  若 $X$ 是无限集，则 $\N \preceq X$。换言之，自然数集在受制关系下是所有无限集中"最小"的。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 我们需要从任意无限集中"抽出"一个与 $\N$ 对等的子集。在 \ZFC{} 中，这意味着我们需要反复从 $X$ 的剩余部分中选取元素。选择公理保证了这一递归构造的合法性。
+
+  定义函数 $f: \N \to X$ 如下。由选择公理，存在选择函数 $F: \powerset(X) \setminus \{\varnothing\} \to X$，满足 $F(S) \in S$。令
+  \[
+  f(0) = F(X),\qquad
+  f(n) = F\bigl(X \setminus \{f(0), f(1), \dots, f(n-1)\}\bigr) \text{ 对 } n > 0.
+  \]
+  由于 $X$ 是无限集，$X \setminus \{f(0), \dots, f(n-1)\}$ 始终非空（否则 $X$ 将只有 $n$ 个元素），因此 $f$ 在全体 $\N$ 上有定义。由构造，$f$ 是单射（每次选取的都是之前未选过的元素），故 $\N \preceq X$。\hfill $\square$
+\end{proof}
+
+\begin{remark}
+  若我们预先知道 $X \subseteq \N$（即 $X$ 是自然数集的子集），则上述证明\textbf{不需要选择公理}——只需在每一剩余子集中选取最小元即可（最小元的存在由自然数的良序性保证）。这给出了一个纯粹构造性的单射。
+\end{remark}
+
+定理 \ref{thm:omega-smallest-infinite} 的一个直接推论是：\textbf{所有无限集的基数至少为 $\alephsym_{0}$。} 基数 $\alephsym_{0} = |\N|$ 因此被称为\textbf{可数基数}，是可数无穷的"标准尺寸"。
+
+\begin{example}[$\N \times \N \sim \N$]
+  \label{ex:nat2-countable}
+  正整数笛卡尔积 $\Z_{>0} \times \Z_{>0}$ 与 $\Z_{>0}$ 对等。证明方法是经典的"蛇形对角线"枚举：
+  \[
+  (1,1) \to (1,2) \to (2,1) \to (3,1) \to (2,2) \to (1,3) \to (1,4) \to \cdots
+  \]
+  沿着从左上到右下的对角线逐条扫描，每条对角线上的点满足 $i+j = \text{常数}$。具体地，双射 $J: \Z_{>0} \times \Z_{>0} \to \Z_{>0}$（Cantor 配对函数）可写作：
+  \[
+  J(m, n) = \frac{(m + n - 2)(m + n - 1)}{2} + m.
+  \]
+  这一定义了 $\Z_{>0} \times \Z_{>0}$ 与 $\Z_{>0}$ 之间的一一对应。由 $\Z \sim \Z_{>0}$ 与 $\Q \sim \Z \times \Z_{>0}$，立即推出 $\Q$ 也是可数的。\hfill $\lozenge$
+\end{example}
+
+\begin{explorebox}
+  \textbf{Cantor 配对函数的逆}\par
+  上述 Cantor 配对函数 $J(m,n)$ 是一个双射。我们可以写出其逆函数：令 $z = J(m,n)$，则
+  \[
+  w = \left\lfloor \frac{\sqrt{8z + 1} - 1}{2} \right\rfloor,\quad
+  t = \frac{w(w+1)}{2},\quad
+  m = z - t,\quad
+  n = w - m + 1.
+  \]
+  这一显式公式在理论计算机科学中非常重要——它证明了自然数可以"编码"任意有限长的自然数序列，这是 G\"odel 编码和可计算性理论的基石之一。
+\end{explorebox}
+
+% ============================================================
+%      第四部分：Cantor 定理——幂集严格大于原集
+% ============================================================
+
+\section{Cantor 定理——幂集严格大于原集}
+
+在比较集合大小时，一个自然的问题是：是否存在比已知集合"更大"的集合？Cantor 定理给出了肯定的回答——取幂集总是得到严格更大的集合。
+
+\begin{theorem}[Cantor 定理]
+  \label{thm:cantor}
+  对任意集合 $A$，
+  \[
+  A \prec \powerset(A).
+  \]
+  即存在从 $A$ 到 $\powerset(A)$ 的单射，但不存在从 $A$ 到 $\powerset(A)$ 的双射。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 首先，$A \preceq \powerset(A)$ 是容易的——单射 $x \mapsto \{x\}$ 将每个元素映到其单元素集。真正的挑战在于证明\textbf{不存在}双射。经典的"对角线证法"本质上是在构造一个"不在任何映射的像中"的子集。我们将给出两种证明：经典的对角线证明，以及基于 Lawvere 不动点原理的范畴论证明。
+
+  \textbf{证法一（经典对角线证明）：}
+
+  首先，$a \mapsto \{a\}$ 是 $A \to \powerset(A)$ 的单射，故 $A \preceq \powerset(A)$。
+
+  现在反设存在满射 $f: A \to \powerset(A)$。考虑集合
+  \[
+  B = \{a \in A : a \notin f(a)\}.
+  \]
+  $B \subseteq A$，故 $B \in \powerset(A)$。由 $f$ 的满射性，存在 $b \in A$ 使得 $f(b) = B$。
+
+  现在考察 $b \in B$ 的真假：
+  \begin{itemize}
+    \item 若 $b \in B$，则由 $B$ 的定义，$b \notin f(b) = B$，矛盾。
+    \item 若 $b \notin B$，则 $b \notin f(b)$，由 $B$ 的定义应有 $b \in B$，矛盾。
+  \end{itemize}
+  两个方向均导致矛盾，因此满射 $f$ 不存在。故 $A \nsim \powerset(A)$，从而 $A \prec \powerset(A)$。\hfill $\square$
+\end{proof}
+
+\begin{remark}
+  证明中的子集 $B = \{a \in A : a \notin f(a)\}$ 正是罗素悖论中"不以自身为元素的集合"的直接推广——将 $f$ 取为恒等映射（即每个集合映到自身），$B$ 就变成了罗素集 $R = \{x : x \notin x\}$。这种"对角线自指"构造贯穿了整个数理逻辑：Cantor 定理、罗素悖论、图灵机停机问题、G\"odel 不完全性定理——它们共享同一个深层结构。
+\end{remark}
+
+\subsection{Lawvere 不动点原理——对角线论证的统一视角}
+
+上述对角线论证有一个深刻的一般化——Lawvere 不动点原理（Lawvere's Fixed Point Theorem），它从范畴论的高度统一了这些看似无关的结论。
+
+\begin{theorem}[Lawvere 不动点原理]
+  \label{thm:lawvere}
+  设 $A$ 和 $B$ 是集合。若存在满射 $f: A \to B^{A}$，则对任意映射 $g: B \to B$，存在 $b \in B$ 使得 $g(b) = b$（即 $g$ 有不动点）。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 证明的核心是"对角化"：将 $A$ 的元素"喂给自身"。由于 $f$ 是满射，$B^{A}$ 中的每个函数都是某个 $a \in A$ 的像 $f(a)$。我们可以构造一个特殊的函数，它在每个 $a$ 处的取值恰好是 $g$ 作用在 $f(a)(a)$ 上的结果。这个特殊函数必定是某个 $a_{0}$ 的像——从而导出不动点。
+
+  假设满射 $f: A \to B^{A}$ 存在。对任意 $g: B \to B$，定义函数 $h: A \to B$：
+  \[
+  h(a) \defeq g\bigl(f(a)(a)\bigr).
+  \]
+  显然 $h \in B^{A}$。由满射性，存在 $a_{0} \in A$ 使得 $f(a_{0}) = h$。于是
+  \[
+  f(a_{0})(a_{0}) = h(a_{0}) = g\bigl(f(a_{0})(a_{0})\bigr).
+  \]
+  令 $b = f(a_{0})(a_{0})$，则有 $g(b) = b$。因此 $g$ 有不动点 $b$。\hfill $\square$
+\end{proof}
+
+\textbf{从 Lawvere 原理到 Cantor 定理：} 取 $B = \{0, 1\}$。存在一个映射 $g: \{0, 1\} \to \{0, 1\}$ 显然没有不动点——取 $g$ 为逻辑否定（$\neg 0 = 1,\; \neg 1 = 0$）。因此，由 Lawvere 不动点原理的逆否命题，不存在满射 $A \to 2^{A}$。而 $\powerset(A) \sim 2^{A}$（每个子集对应于其示性函数），故不存在满射 $A \to \powerset(A)$，证毕。
+
+\begin{explorebox}
+  \textbf{对角线论证的统一性：从罗素到图灵}\par
+  Lawvere 不动点原理揭示了一个惊人的事实：Cantor 定理、罗素悖论、图灵停机问题和 G\"odel 不完全性定理共享同一个数学骨架——都是"不存在满射"的体现：
+  \begin{itemize}
+    \item \textbf{Cantor}：不存在满射 $A \to \powerset(A)$。
+    \item \textbf{罗素}：不存在满射 $V \to \{x : x \notin x\}$（$V$ 为万有类）。
+    \item \textbf{图灵}：不存在可计算函数枚举所有的可计算函数。
+    \item \textbf{G\"odel}：不存在可证命题枚举所有的真命题。
+  \end{itemize}
+  这一统一视角由 Lawvere 于 1969 年在其范畴论工作中明确提出，是"抽象废话"（abstract nonsense）获得深刻洞见的经典范例。
+\end{explorebox}
+
+% ============================================================
+%      第五部分：Schröder-Bernstein 定理
+% ============================================================
+
+\section{Schr\"oder-Bernstein 定理——双向单射蕴含等势}
+
+\subsection{问题的提出}
+
+有了受制关系 $\preceq$ 之后，我们自然希望它能像自然数上的 $\leq$ 一样，具有"反对称性"：
+\[
+A \preceq B \;\land\; B \preceq A \;\overset{?}{\implies}\; A \sim B.
+\]
+也就是说，如果存在单射 $A \to B$ 和单射 $B \to A$，是否一定存在双射 $A \to B$？
+
+答案是肯定的——这就是 \textbf{Schr\"oder-Bernstein 定理}。它使得基数比较成为真正的"序"：若互相受制，则必定等势。在构造基数的严格定义之前，我们先掌握这一核心工具。
+
+\begin{theorem}[Schr\"oder-Bernstein]
+  \label{thm:SB}
+  设 $X$ 和 $Y$ 为任意集合。若存在单射 $f: X \to Y$ 和单射 $g: Y \to X$，则 $X \sim Y$（即存在双射 $h: X \to Y$）。
+\end{theorem}
+
+\subsection{证明一：单调集合法}
+
+\begin{proof}[证明一（单调集合法）]
+  \textbf{动机：} 思路是寻找一个子集 $A \subseteq X$，使得 $A$ 的"补集"恰好由 $g$ 从 $Y \setminus f(A)$ 中映射而来。若能找到这样的 $A$，则我们可以在 $A$ 上用 $f$（双射到 $f(A)$），在 $X \setminus A$ 上用 $g^{-1}$（双射到 $Y \setminus f(A)$），拼接得到整体的双射。
+
+  定义映射 $F: \powerset(X) \to \powerset(X)$：
+  \[
+  F(A) \defeq X \setminus g\bigl(Y \setminus f(A)\bigr).
+  \]
+  我们断言 $F$ 是单调的：若 $A \subseteq B \subseteq X$，则
+  \[
+  f(A) \subseteq f(B) \implies Y \setminus f(B) \subseteq Y \setminus f(A) \implies g(Y \setminus f(B)) \subseteq g(Y \setminus f(A)).
+  \]
+  因此 $X \setminus g(Y \setminus f(A)) \subseteq X \setminus g(Y \setminus f(B))$，即 $F(A) \subseteq F(B)$。$F$ 是偏序集 $(\powerset(X), \subseteq)$ 上的单调自映射。
+
+  由我们在第一讲中证明的结论（幂集上单调映射必有不动点），存在 $A_{0} \subseteq X$ 使得 $F(A_{0}) = A_{0}$，即
+  \[
+  A_{0} = X \setminus g\bigl(Y \setminus f(A_{0})\bigr) \;\iff\; X \setminus A_{0} = g\bigl(Y \setminus f(A_{0})\bigr).
+  \]
+
+  现在构造 $h: X \to Y$：
+  \[
+  h(x) = \begin{cases}
+    f(x), & \text{若 } x \in A_{0},\\
+    g^{-1}(x), & \text{若 } x \in X \setminus A_{0}.
+  \end{cases}
+  \]
+  我们来验证 $h$ 是良定义的双射：
+  \begin{itemize}
+    \item 当 $x \in X \setminus A_{0} = g(Y \setminus f(A_{0}))$ 时，$x$ 在 $g$ 的像中，故 $g^{-1}(x)$ 有唯一定义（$g$ 是单射）。
+    \item $f[A_{0}] \cap g^{-1}[X \setminus A_{0}] = f(A_{0}) \cap (Y \setminus f(A_{0})) = \varnothing$，因此 $h$ 的值域覆盖了 $f(A_{0}) \cup (Y \setminus f(A_{0})) = Y$（满射）。
+    \item 在两部分上 $h$ 分别由单射 $f$ 和 $g^{-1}$ 给出，且两部分的像不交，故 $h$ 是单射。
+  \end{itemize}
+  因此 $h$ 是双射，$X \sim Y$。\hfill $\square$
+\end{proof}
+
+\subsection{证明二：映射链分解法}
+
+为加深理解，我们给出一个更直观、更"构造性"的证法——通过追踪元素在 $f$ 和 $g$ 下的轨道将全集划分为独立的链，再逐链构造双射。
+
+\begin{proof}[证明二（映射链分解法）]
+  \textbf{动机：} 将 $X \cup Y$ 中的元素按照 $f$（从 $X$ 到 $Y$）和 $g$（从 $Y$ 到 $X$）的迭代轨迹划分为不相交的"链"。每条链有三种可能的形态：双向无穷链、$X$-起点链、$Y$-起点链。前两类链上用 $f$ 即可匹配；第三类链上需改用 $g^{-1}$ 才能覆盖 $Y$ 的起点。
+
+  \textbf{第一步：规约到不交集合。} 若 $X \cap Y \neq \varnothing$，令 $X' = X \times \{0\}$，$Y' = Y \times \{1\}$，则 $X' \cap Y' = \varnothing$。通过自然双射将 $f, g$ 迁移至 $X', Y'$ 上。故不妨设 $X \cap Y = \varnothing$。
+
+  \textbf{第二步：按映射链划分全集。} 对每个 $x \in X \cup Y$：
+  \begin{itemize}
+    \item 若 $x \in X$：后继为 $f(x) \in Y$；若 $x \in g(Y)$，前驱为唯一的 $g^{-1}(x) \in Y$。
+    \item 若 $x \in Y$：后继为 $g(x) \in X$；若 $x \in f(X)$，前驱为唯一的 $f^{-1}(x) \in X$。
+  \end{itemize}
+  沿前驱向左追溯、沿后继向右延伸，每个元素对应唯一的一条极大序列。所有序列两两不交且覆盖 $X \cup Y$，构成一个划分。每条链恰为以下三类之一：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{双向无穷链}：前驱恒存在，无起点；
+    \item \textbf{$X$-起点链}：起点在 $X$ 中（不在 $g$ 的像集内），向右交替延伸；
+    \item \textbf{$Y$-起点链}：起点在 $Y$ 中（不在 $f$ 的像集内），向右交替延伸。
+  \end{enumerate}
+
+  \textbf{第三步：逐链构造双射。}
+  \begin{itemize}
+    \item 对双向无穷链和 $X$-起点链中的 $x \in X$，令 $h(x) = f(x)$。$f$ 将链中 $X$ 的元素一一映到链中 $Y$ 的元素（由链的定义，$Y$ 的每个元素在这些链中也必有一个 $X$ 中的前驱）。
+    \item 对 $Y$-起点链中的 $x \in X$，令 $h(x) = g^{-1}(x)$。由于这些链的起点在 $Y$ 中，链中每个 $X$ 的元素必然在 $g$ 的像内，故 $g^{-1}$ 有定义。这就将每个 $X$ 映到了该链中的一个 $Y$。
+  \end{itemize}
+
+  \textbf{第四步：验证全局双射。}
+  \begin{itemize}
+    \item \textbf{单射性}：各链互不相交，且链内 $f$ 和 $g^{-1}$ 均为单射，故 $h$ 全局为单射。
+    \item \textbf{满射性}：任意 $y \in Y$ 属于某条链。若链为双向无穷或 $X$-起点，则 $y$ 在 $f$ 的像中，存在 $x \in X$ 使得 $f(x) = y$。若链为 $Y$-起点，则 $y$ 的原像由 $g$ 给出，存在 $x \in X$ 使得 $g^{-1}(x) = y$ 等价于 $g(y) = x$，即 $h$ 覆盖了所有 $y$。
+  \end{itemize}
+  综上，$h: X \to Y$ 是双射，定理得证。\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+  Schr\"oder-Bernstein 定理将基数比较从"寻找显式双射"这一繁重任务中解放出来——我们只需构造\textbf{两个方向各自的单射}，等势就自动成立。这是基数理论中最有力的工具之一，本章的几乎所有等势证明都将依赖它。
+\end{importantbox}
+
+\begin{explorebox}
+  \textbf{Schr\"oder-Bernstein 定理的历史}\par
+  这一定理最初由 Cantor 于 1897 年陈述，但他未能给出严格证明。1898 年，德国数学家 Felix Bernstein（时年 19 岁，Cantor 的学生）在一个研讨班上给出了第一个证明。几乎同时，Ernst Schr\"oder 也独立发表了一个证明（虽然后来被发现有瑕疵）。定理因此以两人命名。
+
+  值得注意的是，Schr\"oder-Bernstein 定理在 \ZF{} 中即可证明，\textbf{不需要选择公理}。它是"纯集合论"的结果——这也是它比很多依赖 AC 的基数结论更优雅、更基础的原因。
+\end{explorebox}
+
+\subsection{重要警示：无穷基数的减法不存在}
+
+在继续讨论基数之前，必须澄清一个常见的误区：\textbf{无穷基数的减法不是良定义的}。
+
+\begin{example}[基数的减法不唯一]
+  令 $A = A_{1} = \N = \{0, 1, 2, \dots\}$，$B = B_{1} = \{2n : n \in \N\} = \{0, 2, 4, \dots\}$。
+
+  显然 $|A| = |A_{1}| = |B| = |B_{1}| = \alephsym_{0}$。但
+  \[
+  |A \setminus A_{1}| = |\varnothing| = 0,\qquad
+  |B \setminus B_{1}| = |\{1, 3, 5, \dots\}| = \alephsym_{0}.
+  \]
+  两者虽然在"基数意义上"是从同样大的集合中减去了同样大的子集，结果却完全不同。因此，$\alephsym_{0} - \alephsym_{0}$ 没有确定的值。
+\end{example}
+
+\begin{remark}
+  无穷基数的减法无良定义，本质原因是无穷集可以与自己的真子集对等——被"减掉"的部分的大小不足以确定剩余部分的大小。这在直观上类似 $\infty - 1 = \infty$ 的不确定性：你丢失了多少信息决定了剩下的有多少，而无穷掩盖了这种差异。
+\end{remark}
+
+% ============================================================
+%      第六部分：基数的正式定义
+% ============================================================
+
+\section{基数的正式定义与基本性质}
+
+前面我们使用了"对等"这一等价关系，但一直将基数作为一个直觉上的"大小"来使用。现在，我们借助序数理论给出基数的严格定义。
+
+\subsection{基数作为最小的对等序数}
+
+\begin{definition}[基数]
+  一个序数 $\kappa$ 称为\textbf{基数}（cardinal number），如果对所有序数 $\alpha < \kappa$，有 $\alpha \nsim \kappa$。换言之，\textbf{基数是对等序数中最小（即序数最小）的那个}。
+
+  等价地：序数 $\kappa$ 是基数 $\iff \forall \alpha \; (\alpha \sim \kappa \implies \kappa \leq \alpha)$。
+\end{definition}
+
+\begin{remark}
+  这个定义的美妙之处在于：它将"基数"这一等价类的代表元的选取建立在序数之上——而序数我们已经严格定义过了。直觉上，基数就是"和 $\kappa$ 等势的序数中最小的那个"。
+\end{remark}
+
+\begin{proposition}[有限基数是自然数]
+  \label{prop:finite-cardinals}
+  对任意自然数 $n \in \omega$，$n$ 是基数。这些正是所有的有限基数。
+\end{proposition}
+
+\begin{proof}
+  自然数之间若 $m < n$，则不存在从 $n$ 到 $m$ 的双射（鸽巢原理），因此 $m \nsim n$。故每个自然数 $n$ 只与自身对等，入序数定义验证无阻。\hfill $\square$
+\end{proof}
+
+\begin{theorem}[每个集合对应唯一的基数]
+  \label{thm:unique-cardinal}
+  在 \ZFC{} 中，对任意集合 $A$，存在唯一的基数 $\kappa$ 使得 $A \sim \kappa$。记作 $\card A = \kappa$。
+\end{theorem}
+
+\begin{proof}[证明概要]
+  \textbf{动机：} 由良序定理（等价于选择公理），$A$ 可被良序化，从而与某个序数 $\alpha$ 序同构。这个 $\alpha$ 必然与 $A$ 对等。考虑所有与 $A$ 对等的序数构成的类（在某个足够大的包容集中），它非空，故有最小元，这个最小元就是 $\card A$。
+
+  \textbf{具体构造：} 由良序定理，$A$ 上存在良序，由计数定理（序数讲义定理），存在唯一的序数 $\alpha$ 使得 $(A, \leq)$ 与 $\alpha$ 序同构，从而 $A \sim \alpha$。
+
+  考虑集合
+  \[
+  S = \{\beta \in \powerset(\alpha \times \alpha) : \beta \text{ 是序数且 } \beta \sim A\},
+  \]
+  这在 \ZF{} 中是合法的集合（幂集 $\alpha \times \alpha$ 包含了所有可能的序关系）。$S$ 非空（$\alpha \in S$）。由于序数类在 $\in$ 下是良序的，$S$ 有最小元，记为 $\kappa$。易证 $\kappa$ 是基数且唯一。\hfill $\square$
+\end{proof}
+
+\begin{importantbox}
+  上述证明依赖选择公理（通过良序定理）。事实上，\textbf{在 \ZF{} 中无法证明每个集合都有基数}——这是选择公理强弱的又一表现。本课程默认 \ZFC{}，因此我们始终假定基数对任意集合都有定义。
+\end{importantbox}
+
+\subsection{基数比较的基本性质}
+
+\begin{proposition}[基数比较的基本性质]
+  \label{prop:cardinal-comparison}
+  对任意集合 $A, B$：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $\card A = \card B \iff A \sim B$（基数相等即等势）；
+    \item $\card A < \card B \iff A \prec B$（基数大小即受制关系的反映）；
+    \item $\kappa \sim \lambda \iff \kappa = \lambda = \card \kappa$（对等地基数必等）；
+    \item $\kappa \prec \lambda \iff \kappa < \lambda$（受制于更小的基数则自身也更小）。
+  \end{enumerate}
+  这些性质确认了\textbf{基数比较与对等/受制关系完全吻合}，我们的形式化是合理的。
+\end{proposition}
+
+\subsection{没有最大的基数——$\alephsym$ 数的无尽阶梯}
+
+\begin{theorem}[无最大基数]
+  \label{thm:no-largest-cardinal}
+  不存在最大的基数。即对任意基数 $\kappa$，存在基数 $\lambda > \kappa$。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 直接应用 Cantor 定理——幂集总是严格大于原集。
+
+  对任意集合 $A$，由 Cantor 定理，$A \prec \powerset(A)$，故 $\card A < \card \powerset(A)$。因此不存在最大的基数。\hfill $\square$
+\end{proof}
+
+这一事实导致了 $\alephsym$ 数的引入。我们将不断增大的无穷基数依次标记为：
+\[
+\alephsym_{0} = \omega,\quad \alephsym_{1},\quad \alephsym_{2},\quad \dots,\quad \alephsym_{\omega},\quad \alephsym_{\omega+1},\quad \dots
+\]
+其中 $\alephsym_{\alpha}$ 是第 $\alpha$ 个无穷基数（通过超限递归定义）。
+
+\begin{importantbox}
+  \textbf{全体基数的汇集是一个真类，而非集合。} 原因与 Burali-Forti 悖论相同：若全体基数构成集合 $C$，则 $\sup C$ 将是最大的基数，与 Cantor 定理矛盾。
+\end{importantbox}
+
+\begin{explorebox}
+  \textbf{$\alephsym$ 数的递归构造}\par
+  $\alephsym$ 数通过超限递归严格定义：
+  \begin{itemize}
+    \item $\alephsym_{0} = \omega$（最小的无穷基数）；
+    \item $\alephsym_{\alpha+1} =$ 大于 $\alephsym_{\alpha}$ 的最小基数（即 $\alephsym_{\alpha}$ 的"后继基数"）；
+    \item 对极限序数 $\lambda$，$\alephsym_{\lambda} = \sup\{\alephsym_{\alpha} : \alpha < \lambda\}$。
+  \end{itemize}
+  这里每一步都依赖选择公理（保证"大于 $\alephsym_{\alpha}$ 的最小基数"存在）。Hartogs 定理（在 \ZF{} 中可证）则提供了另一种不依赖 AC 的基数生成方式：对任意集合 $X$，存在一个序数 $\alpha$ 使得 $\alpha \npreceq X$——即存在"不可嵌入 $X$"的最小序数。这一精妙的构造在 \ZF{} 中即可完成。
+\end{explorebox}
+
+% ============================================================
+%      第七部分：基数算术
+% ============================================================
+
+\section{基数算术}
+
+有了基数的严格定义，我们可以效仿序数算术，在基数上定义加法、乘法和幂运算。
+
+\subsection{加法与乘法}
+
+\begin{definition}[基数加法与乘法]
+  设 $\kappa = \card A$，$\lambda = \card B$。定义：
+  \[
+  \kappa + \lambda \defeq \card(A \sqcup B),\qquad
+  \kappa \cdot \lambda \defeq \card(A \times B),
+  \]
+  其中 $A \sqcup B = (A \times \{0\}) \cup (B \times \{1\})$ 为不交并。
+\end{definition}
+
+\begin{proposition}[基数加法与乘法的基本性质]
+  \label{prop:cardinal-arithmetic}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item \textbf{交换律}：$\kappa + \lambda = \lambda + \kappa$，$\kappa \cdot \lambda = \lambda \cdot \kappa$；
+    \item \textbf{结合律}：$(\kappa + \lambda) + \mu = \kappa + (\lambda + \mu)$，$(\kappa \cdot \lambda) \cdot \mu = \kappa \cdot (\lambda \cdot \mu)$；
+    \item \textbf{分配律}：$\kappa \cdot (\lambda + \mu) = \kappa \cdot \lambda + \kappa \cdot \mu$；
+    \item \textbf{无穷基数的吸收律}：若 $\kappa, \lambda$ 为无穷基数且 $\kappa, \lambda \geq \alephsym_{0}$，则
+    \[
+    \kappa + \lambda = \kappa \cdot \lambda = \max(\kappa, \lambda).
+    \]
+  \end{enumerate}
+\end{proposition}
+
+\begin{remark}
+  特别注意：与序数算术不同，\textbf{基数加法是交换的}！这是因为不交并 $A \sqcup B$ 与 $B \sqcup A$ 之间有显然的自然双射，而与元素的顺序无关。此外，无穷基数的吸收律 $\kappa + \lambda = \max(\kappa, \lambda)$ 与序数加法的非吸收性（$1 + \omega = \omega \neq \omega + 1$）形成了鲜明对照，这也是基数与序数最本质的差异之一。
+\end{remark}
+
+\subsection{幂运算}
+
+\begin{definition}[基数幂]
+  设 $\kappa = \card A$，$\lambda = \card B$。定义：
+  \[
+  \kappa^{\lambda} \defeq \card(A^{B}),
+  \]
+  其中 $A^{B} = \{f : f \text{ 是 } B \to A \text{ 的映射}\}$ 是从 $B$ 到 $A$ 的所有映射的集合。
+\end{definition}
+
+\begin{proposition}[基数幂的性质]
+  对任意基数 $\kappa, \lambda, \mu$：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $\kappa^{\lambda + \mu} = \kappa^{\lambda} \cdot \kappa^{\mu}$；
+    \item $(\kappa \cdot \lambda)^{\mu} = \kappa^{\mu} \cdot \lambda^{\mu}$；
+    \item $(\kappa^{\lambda})^{\mu} = \kappa^{\lambda \cdot \mu}$。
+  \end{enumerate}
+  这些性质与自然数指数运算完全一致，是集合论"一切皆集合"的又一例证。
+\end{proposition}
+
+\begin{proof}[证明概要]
+  以 (1) 为例：设 $A, B, C$ 是两两不交的集合（必要时使用"标记"技巧）。存在自然双射
+  \[
+  A^{B \sqcup C} \longleftrightarrow A^{B} \times A^{C},
+  \]
+  由映射的限制定义：$f \mapsto (f|_{B}, f|_{C})$，其逆为 $(g, h) \mapsto g \cup h$（将两个不交定义域上的映射拼接）。其余性质的证明类似。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{基数算术与序数算术的本质差异}\par
+  下表总结了基数算术与序数算术的核心差异：
+  \begin{center}
+  \begin{tabular}{c|c|c}
+    \toprule
+    \textbf{运算性质} & \textbf{序数算术} & \textbf{基数算术} \\
+    \midrule
+    加法交换律 & 否（$1+\omega \neq \omega+1$） & 是 \\
+    加法吸收律 & 否（仅左侧吸收） & 是（对无穷基数双向吸收） \\
+    乘法交换律 & 否（$2 \cdot \omega \neq \omega \cdot 2$） & 是 \\
+    减法 & 否 & 否 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  差异的根源在于：序数算术基于良序集的拼接与字典序，保留了顺序结构；而基数算术仅关心不交并与笛卡尔积的"纯大小"，顺序被抹平了。
+\end{explorebox}
+
+% ============================================================
+%      第八部分：可数集
+% ============================================================
+
+\section{可数集——$\alephsym_{0}$ 的世界}
+
+\subsection{可数的定义与基本性质}
+
+\begin{definition}[可数集]
+  能与自然数集 $\N$ 建立一一对应的集合称为\textbf{可数集}（countable set）。如果集合是有限的或者是可数的，则称其为\textbf{至多可数}（at most countable）。不是至多可数的集合称为\textbf{不可数}（uncountable）。
+
+  可数集的基数是 $\alephsym_{0}$，称为\textbf{可数基数}。可数基数是最小的无穷基数。
+\end{definition}
+
+\begin{theorem}[可数集的运算封闭性]
+  \label{thm:countable-closure}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item 至多可数个至多可数集合的并仍是至多可数；
+    \item 有限个至多可数集合的笛卡尔积仍是至多可数；
+    \item 可数集的有限次笛卡尔积仍可数。
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+  \textbf{动机：} 每条证明的核心思路都是将"可数个可数集的并"编码为一个可数集。关键是要证明 $\alephsym_{0} \cdot \alephsym_{0} = \alephsym_{0}$（例 \ref{ex:nat2-countable} 中已建立 $\N \times \N \sim \N$），然后反复应用这一事实。
+
+  (1) 设 $\{A_{n}\}_{n \in \N}$ 是一族至多可数集。对每个 $n$，若 $A_{n} \neq \varnothing$，取满射 $f_{n}: \N \to A_{n}$。定义
+  \[
+  F: \N \times \N \to \bigcup_{n} A_{n},\quad F(n, m) = f_{n}(m).
+  \]
+  由于 $\N \times \N \sim \N$，令 $\varphi: \N \to \N \times \N$ 为双射，则 $F \circ \varphi: \N \to \bigcup_{n} A_{n}$ 是满射，故并集至多可数。
+
+  (2) 由 $\N \times \N \sim \N$，通过归纳可得 $\N^{k} \sim \N$ 对所有有限 $k$ 成立。\hfill $\square$
+\end{proof}
+
+\subsection{应用举例}
+
+\begin{example}[代数数是可数的]
+  \label{ex:algebraic-countable}
+  代数数是指所有整系数多项式的根。每个非零整系数多项式只有有限个根，而次数为 $n$ 的整系数多项式的全体与 $\Z^{n+1}$ 的一个子集对等（由系数 $(a_{0}, \dots, a_{n})$ 决定），因此每个次数的多项式集合是可数的。可数个可数集的并仍是可数集，故\textbf{全体代数数是可数的}。
+
+  由此立即推出：\textbf{超越数（即非代数数）是不可数的}——因为 $\R$ 不可数（见下节），而可数的代数数无法覆盖整个 $\R$。Cantor 正是用这一论证首次证明了超越数的存在，且\textit{无需显式构造任何一个超越数}——这在 19 世纪的数学史上是一次方法论上的革命。
+\end{example}
+
+\begin{example}[平面上两两有理距离的点集]
+  \label{ex:rational-distance}
+  设 $E \subseteq \R^{2}$ 中的点两两之间的欧氏距离均为有理数。证明：$E$ 至多可数。
+
+  \begin{proof}
+    若 $|E| \leq 1$，结论显然。否则取两个不同的点 $A, B \in E$。对任意 $C \in E$，$|AC|$ 和 $|BC|$ 均为有理数，故 $C$ 位于以 $A$ 为圆心、某个有理数 $r_{1}$ 为半径的圆与以 $B$ 为圆心、某个有理数 $r_{2}$ 为半径的圆的交点处。两个不同的圆的交点至多有两个。因此
+    \[
+    E \subseteq \{A, B\} \cup \bigcup_{r_{1}, r_{2} \in \Q} \bigl(S(A, r_{1}) \cap S(B, r_{2})\bigr).
+    \]
+    右侧是可数个至多有限集的并（$\Q \times \Q$ 可数，每个项至多含两个点），由可数并封闭性，$E$ 至多可数。\hfill $\square$
+  \end{proof}
+\end{example}
+
+% ============================================================
+%      第九部分：连续基数
+% ============================================================
+
+\section{连续基数 $\cc$——实数的"尺寸"}
+
+\subsection{$\R$ 是不可数的}
+
+\begin{theorem}[$\R$ 不可数]
+  \label{thm:R-uncountable}
+  实数集 $\R$ 是不可数的。即 $\alephsym_{0} < \card \R$。
+\end{theorem}
+
+\begin{proof}[Cantor 对角线证法]
+  \textbf{动机：} 只需证明 $[0, 1]$ 不可数。反设 $[0, 1]$ 中的实数可以排成序列 $x_{0}, x_{1}, x_{2}, \dots$。我们将每个数写成十进制小数展开，然后"对角地"构造一个不在这个序列中的数——修改第 $n$ 个数的第 $n$ 位小数。
+
+  反设存在满射 $f: \N \to [0, 1]$。将每个 $f(n)$ 写成十进制小数展开：
+  \[
+  f(n) = 0.a_{n0} a_{n1} a_{n2} \cdots,\quad a_{nm} \in \{0, 1, \dots, 9\}.
+  \]
+  （为避免 $0.\overline{9} = 1.0$ 的二义性，统一禁止使用以无限个 $9$ 结尾的展开式。）
+
+  构造 $y = 0.b_{0} b_{1} b_{2} \cdots$，其中
+  \[
+  b_{n} = \begin{cases}
+    1, & \text{若 } a_{nn} \neq 1,\\
+    2, & \text{若 } a_{nn} = 1.
+  \end{cases}
+  \]
+  则 $y \in [0, 1]$，且对所有 $n$，$y \neq f(n)$（因为第 $n$ 位小数不同）。因此 $y \notin f[\N]$，与 $f$ 的满射性矛盾。故 $[0, 1]$ 不可数。\hfill $\square$
+\end{proof}
+
+\subsection{连续基数 $c$ 的性质}
+
+\begin{definition}[连续基数]
+  实数集 $\R$ 的基数称为\textbf{连续基数}，记作 $\cc$。即 $\cc = \card \R$。区间 $(0, 1)$ 的基数也是 $\cc$，因此称其为\textbf{连续统}（continuum）。
+\end{definition}
+
+事实上，$\R \sim (0, 1) \sim [0, 1]$ 的事实使得我们在讨论 $\cc$ 时可以选择最方便的表示。
+
+\begin{example}[$\R \sim (0, 1)$]
+  取 $f(x) = \frac{1}{\pi}\arctan x + \frac{1}{2}$，则 $f: \R \to (0, 1)$ 是双射。因此 $\card \R = \card (0, 1) = \cc$。
+\end{example}
+
+\begin{example}[$(0, 1) \sim [0, 1]$]
+  虽然 $[0, 1]$ 仅比 $(0, 1)$ 多了两个端点，但构造显式双射稍显繁琐。利用希尔伯特旅馆的思想——将序列 $\{\frac{1}{n}\}_{n \geq 2}$ "移位"以腾出位置给端点：
+  \[
+  f(x) = \begin{cases}
+    0, & x = \frac{1}{2},\\[4pt]
+    \dfrac{1}{n-2}, & x = \dfrac{1}{n},\; n \geq 3,\\[8pt]
+    x, & \text{otherwise}.
+  \end{cases}
+  \]
+  这一定义了从 $(0, 1)$ 到 $[0, 1)$ 的双射（先将 $\frac{1}{2} \mapsto 0$，再将 $\frac{1}{3} \mapsto \frac{1}{1} = 1$ 等）。对称处理即可将另一个端点也纳入。由 Schr\"oder-Bernstein 定理，$(0, 1) \sim [0, 1]$ 更加直接——两个方向的单射均可取为自然的包含映射之一（适当调整后）。\hfill $\lozenge$
+\end{example}
+
+\subsection{$\cc = 2^{\alephsym_{0}}$——连续统的势}
+
+连续基数与可数基数的幂之间有一个著名的等式：
+
+\begin{theorem}[$\cc = 2^{\alephsym_{0}}$]
+  \label{thm:c-equals-2-aleph0}
+  $\card \R = 2^{\alephsym_{0}}$。换言之，实数的基数等于自然数子集的基数。
+\end{theorem}
+
+\begin{proof}
+  \textbf{动机：} 应用 Schr\"oder-Bernstein 定理，分别构造两个方向的单射。
+
+  \textbf{第一方向（$\R \preceq \powerset(\N)$）：}
+  由于 $\Q \sim \N$，有 $\powerset(\Q) \sim \powerset(\N)$。定义单射 $f: \R \to \powerset(\Q)$：
+  \[
+  f(x) = \{r \in \Q : r < x\}.
+  \]
+  这是 Dedekind 左割。由实数的稠密性（$\Q$ 在 $\R$ 中稠密），若 $x < y$，则存在有理数 $r$ 满足 $x < r < y$，故 $r \in f(y)$ 但 $r \notin f(x)$，从而 $f(x) \neq f(y)$。因此 $f$ 是单射，$\R \preceq \powerset(\Q) \sim \powerset(\N)$。
+
+  \textbf{第二方向（$\powerset(\N) \preceq \R$）：}
+  构造映射 $g: \powerset(\N) \to [0, 1]$。对每个 $S \subseteq \N$，定义其三进制展开：
+  \[
+  g(S) = \sum_{n=0}^{\infty} I_{S}(n) \cdot \frac{1}{3^{n+1}},\qquad
+  I_{S}(n) = \begin{cases}
+    1, & n \in S,\\
+    0, & n \notin S.
+  \end{cases}
+  \]
+  使用三进制而非二进制的原因是避免 $0.\overline{1}_{2} = 1.0_{2}$ 这样的二义性——在三进制中，$\frac{1}{3^{n+1}}$ 只取 $0$ 或 $1$，而不会出现需要进位到 $2$ 的情况，从而确保 $g$ 是单射（不同的 $S$ 对应不同的三进制展开）。
+
+  因此 $\powerset(\N) \preceq [0, 1] \sim \R$。
+
+  由 Schr\"oder-Bernstein 定理，$\R \sim \powerset(\N)$，故 $\card \R = \card \powerset(\N) = 2^{\alephsym_{0}}$。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{三进制展开与 Cantor 集}\par
+  上述证明中的 $\frac{1}{3^{n+1}}$ 构造与 Cantor 三分集有密切联系。Cantor 集 $\mathcal{C}$ 正是 $[0, 1]$ 中去掉所有三进制展开中含有数字 $1$ 的数后剩下的集合。它的元素的三进制展开仅含 $0$ 和 $2$，从而 $\mathcal{C}$ 与 $\{0, 1\}^{\N} \sim \powerset(\N)$ 之间存在自然双射。因此 $\card \mathcal{C} = \cc$——一个"瘦"到 Lebesgue 测度为零的集合，竟然与整个实数轴等势！这是连续统的又一个反直觉性质。
+\end{explorebox}
+
+\subsection{连续基数的一些等势结论}
+
+\begin{proposition}[连续基数运算小结]
+  \label{prop:c-properties}
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $|\R^{n}| = \cc$（$n$ 维欧氏空间与 $\R$ 等势）；
+    \item $\alephsym_{0} \cdot \cc = \cc$（可数个实数仍是 $\cc$ 个）；
+    \item $\cc^{\alephsym_{0}} = \cc$（实数列的全体与 $\R$ 等势）。
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明 ($\R^{\N} \sim \R$)]
+  设 $E = \{\{x_{i}\}_{i=1}^{\infty} : x_{i} \in \R\}$，即所有实数列的集合。每个实数列可视为一个函数 $f: \N \to \R$，故 $E \sim \R^{\N}$。于是
+  \[
+  |E| = |\R^{\N}| = (2^{\alephsym_{0}})^{\alephsym_{0}} = 2^{\alephsym_{0} \cdot \alephsym_{0}} = 2^{\alephsym_{0}} = \cc.
+  \]
+  更"具体"的构造如下：$\R \sim \powerset(\N)$，故
+  \[
+  E \sim \powerset(\N)^{\N} \sim \{0, 1\}^{\N \times \N} \sim \{0, 1\}^{\N} \sim \powerset(\N) \sim \R.
+  \]
+  其中 $\powerset(\N)^{\N} \sim \{0, 1\}^{\N \times \N}$ 使用了柯里化（currying）——$\powerset(\N)^{\N}$ 中的元素是函数序列 $\{f_{i}\}_{i=1}^{\infty}$，每个 $f_{i}: \N \to \{0, 1\}$。合在一起就是 $\N \times \N \to \{0, 1\}$ 的一个函数。而 $\N \times \N \sim \N$ 给出了最后一步。\hfill $\square$
+\end{proof}
+
+\begin{explorebox}
+  \textbf{柯里化 (Currying) 与去柯里化}\par
+  柯里化是将多参数函数转化为单参数函数序列的技术，以逻辑学家 Haskell Curry 命名。数学上：
+  \[
+  Z^{X \times Y} \sim (Z^{X})^{Y}.
+  \]
+  用 Python 代码直观展示：
+  \begin{verbatim}
+# 多参数函数
+def add(m, n):
+    return m + n
+
+# 柯里化后
+def add_curried(m):
+    def inner(n):
+        return m + n
+    return inner
+# add(1, 2) 等价于 add_curried(1)(2)
+  \end{verbatim}
+  去柯里化（uncurrying）则是反向操作。在基数计算中，这一技巧频繁用于将笛卡尔积的指数转化为迭代函数空间。
+\end{explorebox}
+
+% ============================================================
+%      第十部分：连续统假设
+% ============================================================
+
+\section{连续统假设——$\alephsym_{1} = \cc$？}
+
+\subsection{问题的提出}
+
+我们已知 $\alephsym_{0} < \cc$。自然的问题是：\textbf{在 $\alephsym_{0}$ 与 $\cc$ 之间是否存在其他基数？} 换言之，$\cc$ 是否恰好是 $\alephsym_{1}$（最小的不可数基数）？
+
+\begin{definition}[连续统假设 (Continuum Hypothesis, CH)]
+  连续统假设断言：
+  \[
+  \cc = \alephsym_{1}.
+  \]
+  即不存在基数 $\kappa$ 满足 $\alephsym_{0} < \kappa < \cc$。
+\end{definition}
+
+\subsection{独立于 \ZFC{}}
+
+连续统假设是 20 世纪数学基础研究的核心问题之一。Hilbert 在 1900 年的巴黎国际数学家大会上将其列为\textbf{23 个 Hilbert 问题之首}。
+
+\begin{itemize}
+  \item \textbf{G\"odel（1938）}证明了：若 \ZF{} 一致，则 \ZFC{} + CH 也一致（CH 不能被 \ZFC{} 反证）。
+  \item \textbf{Cohen（1963）}用他发明的力迫法（forcing）证明了：若 \ZF{} 一致，则 \ZFC{} + $\neg$CH 也一致（CH 也不能被 \ZFC{} 证明）。
+\end{itemize}
+
+因此，\textbf{连续统假设独立于 \ZFC{} 公理体系}——它在 \ZFC{} 中既不能被证实，也不能被证伪。连续统假设可以视为一条新的独立公理，接受与否取决于我们想要什么样的数学。
+
+\begin{historybox}
+  \textbf{Paul Cohen (1934--2007) 与力迫法}\par
+  Cohen 在 1963 年发明力迫法（forcing）是 20 世纪数理逻辑最重大的突破之一。这一技术不仅在 \ZFC{} 中证明了 $\neg$CH 的相对一致性，还开创了集合论中的一个全新领域——独立性证明。Cohen 因此获得了 1966 年的 Fields 奖（至今仍是唯一因逻辑学获奖的 Fields 奖得主）。
+
+  力迫法的基本思想是：从 \ZFC{} 的可数传递模型 $M$ 出发，通过"强制"加入一个新的子集 $G \subseteq \omega$（称为力迫脱殊滤），将 $M$ 扩张为一个更大的模型 $M[G]$，并在扩张后精确控制 $\R$ 的基数。Cohen 构造了 $M$ 的一个扩张使得其中有至少 $\alephsym_{2}$ 个实数，从而 $\cc \geq \alephsym_{2} > \alephsym_{1}$，即 $\neg$CH 成立。
+\end{historybox}
+
+\subsection{CH 下的一些推论}
+
+如果接受连续统假设（在 \ZFC{} + CH 体系下工作），则以下命题成立：
+
+\begin{proposition}[CH 的推论]
+  在 \ZFC{} + CH 中：
+  \begin{enumerate}[label=(\arabic*),leftmargin=*]
+    \item $S \prec T \implies 2^{S} \prec 2^{T}$（幂运算严格单调）；
+    \item $2^{S} \succeq 2^{T} \implies S \succeq T$（指数比较可反推基数比较）。
+  \end{enumerate}
+\end{proposition}
+
+\begin{remark}
+  在本课程中，我们\textbf{默认不承认连续统假设}。所有的定理均在 \ZFC{} 中证明，不依赖 CH 或其否定。
+\end{remark}
+
+\begin{explorebox}
+  \textbf{超越 \ZFC{}：集合论宇宙的多元性}\par
+  Cohen 的工作揭示了集合论宇宙的"多元性"——存在多个不同的 \ZFC{} 模型，它们对 CH 的回答各不相同。这一认识催生了"集合论多元主义"（set-theoretic pluralism）的哲学立场：\ZFC{} 本身不足以唯一确定集合论宇宙，不同的"自然"添加公理（如大基数公理、决定性公理、强制的力迫公理）将导向不同的、各自内在一致的数学世界。
+
+  今天的集合论研究正在寻找能够"合理地"判定 CH 的新公理。Woodin 的 $\Omega$-逻辑和终极 $L$ 纲领代表了这一方向的最新进展。
+\end{explorebox}
+
+% ============================================================
+%      总结
+% ============================================================
+
+\section{总结与展望}
+
+\subsection{本讲回顾：从对等到基数的逻辑链}
+
+\begin{tcolorbox}[colback=boxbg,colframe=axiomcolor!60,coltext=black,coltitle=black,title=\textbf{基数理论全景图},fonttitle=\bfseries]
+\begin{center}
+\begin{tikzcd}[column sep=small]
+  \text{对等} \arrow[r] & \text{受制} \arrow[r] & \text{S-B 定理} \arrow[r] & \text{基数定义} \arrow[r] & \text{基数算术} \\
+  & & \text{Cantor 定理} \arrow[ru] & & \downarrow \\
+  & & & & \alephsym_{0}\text{（可数）}\\
+  & & & & \cc\text{（连续统）}\\
+  & & & & \text{CH（独立于 \ZFC{}）}
+\end{tikzcd}
+\end{center}
+\end{tcolorbox}
+
+本讲从最简单的"一一对应"（对等）出发，逐步建立了基数的完整理论：定义、比较（Schr\"oder-Bernstein）、生成更大基数的方法（Cantor 定理的幂集构造），以及具体的无穷基数（$\alephsym_{0}, \cc$）的性质。最终，我们抵达了 \ZFC{} 的边界——连续统假设的独立性——它深刻地启示我们：数学基础并非封闭的体系，而是开放的、充满可能性的领域。
+
+\begin{explorebox}
+  \textbf{后续学习方向}\par
+  \begin{itemize}
+    \item \textbf{共尾性与正则基数}：研究 $\alephsym_{\alpha}$ 的共尾度（cofinality），区分正则基数与奇异基数。这是现代基数理论的核心内容。
+    \item \textbf{基数指数与奇异基数假设 (SCH)}：在 \ZFC{} 中，基数指数 $2^{\kappa}$ 的行为几乎完全不被限制（除了 K\"onig 定理等少数约束）。SCH 试图对奇异基数上的指数行为给出统一的刻画。
+    \item \textbf{大基数公理}：不可达基数、Mahlo 基数、可测基数、Woodin 基数……这些超越了 \ZFC{} 的"大"基数不仅增强了 \ZFC{} 的证明力，还与决定性公理、终极 $L$ 等前沿纲领紧密相连。
+    \item \textbf{描述集合论}：研究实数集（特别是 Borel 集、解析集）的基数性质和正则性。连续统假设在其中扮演着核心角色。
+  \end{itemize}
+\end{explorebox}
+
+% ============================================================
+%                        习题
+% ============================================================
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+
+\begin{enumerate}[leftmargin=*]
+
+  \item \textbf{（对等与受制的基础练习）}
+  \begin{enumerate}
+    \item 验证对等关系 $\sim$ 是等价关系。写出传递性的严格证明：若 $A \sim B$ 且 $B \sim C$，则 $A \sim C$。
+    \item 证明：$A \preceq B$ 且 $B \preceq C$ 蕴含 $A \preceq C$。
+  \end{enumerate}
+
+  \item \textbf{（戴德金无限）}
+  \begin{enumerate}
+    \item 证明 $\Z$ 和 $\Q$ 都是戴德金无限的（构造显式的真子集双射）。
+    \item 证明两个戴德金无限集的并仍是戴德金无限的。
+    \item 能否在 \ZF{}（不加选择公理）中证明"戴德金无限 $\iff$ 无限"？请简要说明。
+  \end{enumerate}
+
+  \item \textbf{（Cantor 定理与对角线）}
+  \begin{enumerate}
+    \item 用 Cantor 定理证明：不存在包含所有集合的集合（万有集不存在）。
+    \item 在 Cantor 对角线证明中，如果我们将十进制改为二进制，会出现什么问题？请具体说明"二义性"导致的漏洞。
+  \end{enumerate}
+
+  \item \textbf{（Schr\"oder-Bernstein 定理的应用）}
+  \begin{enumerate}
+    \item 使用 S-B 定理证明 $(0, 1) \sim [0, 1]$（仅需给出两个方向的单射即可）。
+    \item 证明：若 $A \subseteq B \subseteq C$ 且 $A \sim C$，则 $A \sim B \sim C$。
+    \item 证明 $\R \sim \R \setminus \Q$（实数与无理数等势）。
+  \end{enumerate}
+
+  \item \textbf{（基数算术计算）}
+  \begin{enumerate}
+    \item 计算 $\card(\R \times \R)$、$\card(\R^{\N})$ 和 $\card(\N^{\R})$。哪个与 $\cc$ 不同？
+    \item 证明 $\card(\R^{\R}) = 2^{\cc}$。
+    \item 用基数算术证明：存在无穷多个互不等势的集合。
+  \end{enumerate}
+
+  \item \textbf{（可数集与不可数集）}
+  \begin{enumerate}
+    \item 证明全体有理数 $\Q$ 是可数的。
+    \item 证明全体整系数多项式的集合是可数的。
+    \item 由此推出：存在不可数个超越数。（注：超越数是指非代数数的实数。）
+    \item 证明所有有限长度的 $\{0, 1\}$ 序列的集合是可数的。
+  \end{enumerate}
+
+  \item \textbf{（连续统的一些等势结论）}
+  \begin{enumerate}
+    \item 证明平面上以有理数为圆心、有理数为半径的所有圆的集合的基数是 $\alephsym_{0}$。
+    \item 证明 $\R$ 上的全体连续函数的基数是 $\cc$。\textit{提示：连续函数由其在 $\Q$ 上的取值唯一确定。}
+    \item 证明 $\R$ 上的全体函数的基数是 $2^{\cc}$。
+  \end{enumerate}
+
+  \item \textbf{（$\alephsym$ 数与共尾性）}
+  \begin{enumerate}
+    \item 证明 $\alephsym_{\omega}$ 不是后继基数（即不存在 $\kappa$ 使得 $\kappa^{+} = \alephsym_{\omega}$）。
+    \item 解释为什么 $\alephsym_{\omega}$ 称为"奇异基数"（singular cardinal），而 $\alephsym_{1}$ 是"正则基数"（regular cardinal）。
+  \end{enumerate}
+
+  \item \textbf{（Cantor 集与基数）}
+  \begin{enumerate}
+    \item 描述 Cantor 三分集的构造：从 $[0, 1]$ 中反复去掉中间的三分之一开区间。证明剩下的集合 $\mathcal{C}$ 与 $\R$ 等势。
+    \item Cantor 集的 Lebesgue 测度为 $0$，但基数为 $\cc$。这说明基数与测度之间没有直接联系——请对此加以评述。
+  \end{enumerate}
+
+  \item \textbf{（综合题：全体序数的基数）}
+  \begin{enumerate}
+    \item 证明：全体可数序数的集合 $\omega_{1}$ 的基数是 $\alephsym_{1}$（提示：$\omega_{1}$ 是第一个不可数序数）。
+    \item 证明 $\omega_{1}$ 不是可数多个可数集的并（在 \ZFC{} 中）。
+    \item 结合 (2) 结论，解释为什么"可数个可数集的并的基数不超过 $\alephsym_{0} \cdot \alephsym_{0} = \alephsym_{0}$"对序数的索引集成立，但这一事实在缺乏选择公理时可能不成立。
+  \end{enumerate}
+
+  \item \textbf{（拓展题：基数算术的一致性强度）} 已知 CH 在 \ZFC{} 中不可判定。证明以下命题与 CH 等价：$\R$ 可以写成 $\alephsym_{1}$ 个无处稠密集的并。
+
+  \item \textbf{（思考题：基数与计算理论）} 全体从 $\N$ 到 $\N$ 的可计算函数的集合的基数是多少？全体从 $\N$ 到 $\N$ 的函数（包括不可计算的）的基数又是多少？二者的对比揭示了可计算性在基数意义上的"稀疏性"——请对此加以评述。
+
+\end{enumerate}
+
+% ============================================================
+%                    进一步阅读
+% ============================================================
+
+\section*{进一步阅读}
+\addcontentsline{toc}{section}{进一步阅读}
+
+\begin{enumerate}[leftmargin=*]
+  \item Halmos, P. R. \textit{Naive Set Theory}. Springer, 1974.（第 13--15 章对基数的清晰入门导论，包含 S-B 定理和 Cantor 定理的多种证明）
+  \item Enderton, H. B. \textit{Elements of Set Theory}. Academic Press, 1977.（第 6 章基数算术和第 8 章连续统，本科生友好）
+  \item Jech, T. \textit{Set Theory}. 3rd ed., Springer, 2002.（第 3--5 章，标准的研究生级基数理论参考书）
+  \item Kunen, K. \textit{Set Theory: An Introduction to Independence Proofs}. North-Holland, 1980.（第 1 章包含 S-B 定理的映射链证明，第 7 章力迫法与 CH 独立性）
+  \item Dauben, J. W. \textit{Georg Cantor: His Mathematics and Philosophy of the Infinite}. Princeton University Press, 1990.（Cantor 生平与基数理论起源的科学传记）
+  \item Kanamori, A. \textit{The Higher Infinite: Large Cardinals in Set Theory from Their Beginnings}. 2nd ed., Springer, 2003.（大基数理论的权威参考，适合学完基数基础后进一步阅读）
+\end{enumerate}
+
+\end{document}

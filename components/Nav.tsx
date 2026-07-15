@@ -7,6 +7,7 @@ import { useState } from "react";
 const links = [
   { href: "/", label: "Home" },
   { href: "/posts", label: "Posts" },
+  { href: "/notes", label: "Notes" },
 ];
 
 export default function Nav() {
@@ -21,13 +22,16 @@ export default function Nav() {
           href="/"
           className="text-lg font-bold tracking-tight text-white/90 hover:text-white transition-colors"
         >
-          <span className="text-blue-400">My</span>Knowledge
+          <span className="text-blue-400">ZiKuo</span> Li
         </Link>
 
         {/* Nav links */}
         <div className="flex items-center gap-1">
           {links.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
