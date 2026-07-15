@@ -5,8 +5,8 @@ import Background from "@/components/Background";
 import ClickEffect from "@/components/ClickEffect";
 
 export const metadata: Metadata = {
-  title: "My Knowledge",
-  description: "A personal knowledge base — notes, math, and ideas.",
+  title: "ZiKuo Li",
+  description: "Personal knowledge base of ZiKuo Li — notes, math, and ideas.",
 };
 
 export default function RootLayout({
